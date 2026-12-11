@@ -144,4 +144,4 @@ docs/API.md                  # HTTP / WebSocket / MCP 接口契约
 
 ## 10. 许可
 
-GPL-3.0
+GPL-3.0，与原项目一致。原作者 tiZAesi。

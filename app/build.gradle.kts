@@ -16,7 +16,7 @@ android {
         versionName = "3.0.0"
 
         // 保留全部内置语言（zh 覆盖简/繁/粤），避免 aapt 裁掉其它语种
-        resourceConfigurations += listOf("zh", "en", "ru", "ja", "eo")
+        resourceConfigurations += listOf("zh", "zh-rTW", "zh-rHK", "en", "ru", "ja", "eo")
     }
 
     val releaseKeystore = file("landrop-release.jks")
