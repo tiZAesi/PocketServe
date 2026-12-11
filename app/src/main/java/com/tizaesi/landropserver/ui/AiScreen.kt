@@ -84,6 +84,8 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
                 history.clear()
                 messageContainer.removeAllViews()
                 refresh()
+                // 模式从内置切到 DSH（或反向）时，让 MainActivity 重建 AI 页
+                (activity as? com.tizaesi.landropserver.MainActivity)?.reloadAiTab()
             }
         })
         root.addView(header)
@@ -620,6 +622,8 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
                 )
                 messageContainer.removeAllViews()
                 refresh()
+                // 模式从内置切到 DSH（或反向）时，让 MainActivity 重建 AI 页
+                (activity as? com.tizaesi.landropserver.MainActivity)?.reloadAiTab()
                 Snackbar.make(activity.window.decorView, R.string.action_save, Snackbar.LENGTH_SHORT).show()
             }
             .setNegativeButton(context.getString(R.string.action_cancel), null)

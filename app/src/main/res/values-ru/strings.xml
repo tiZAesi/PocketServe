@@ -129,6 +129,16 @@
     <string name="ai_agent_mode">Режим агента</string>
     <string name="ai_mode_builtin">Встроенный агент</string>
     <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="dsh_install">Установить DSH</string>
+    <string name="dsh_start">Запустить DSH</string>
+    <string name="dsh_retry">Повторить</string>
+    <string name="dsh_open_browser">Открыть в браузере</string>
+    <string name="dsh_offline">DSH не запущен</string>
+    <string name="dsh_offline_hint">Нужен Node.js. Установите и запустите DSH в Termux или сначала установите Termux.</string>
+    <string name="dsh_need_termux">Termux не установлен — автоматическая установка невозможна</string>
+    <string name="dsh_running">DSH подключён</string>
+    <string name="dsh_switch_builtin">Встроенный агент</string>
+    <string name="dsh_switch_dsh">Использовать DSH</string>
     <string name="ai_dsh_switch">Использовать DeepSeek Harness</string>
     <string name="ai_confirm_toggle">Подтверждать запуск инструментов</string>
     <string name="ai_dsh_url">Адрес шлюза DSH</string>

@@ -12,8 +12,8 @@ android {
         applicationId = "com.tizaesi.landropserver"
         minSdk = 26
         targetSdk = 35
-        versionCode = 30
-        versionName = "3.0.0"
+        versionCode = 31
+        versionName = "3.1.0"
 
         // 保留全部内置语言（zh 覆盖简/繁/粤），避免 aapt 裁掉其它语种
         resourceConfigurations += listOf("zh", "zh-rTW", "zh-rHK", "en", "ru", "ja", "eo")

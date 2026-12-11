@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -18,6 +19,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.snackbar.Snackbar
 import com.tizaesi.landropserver.ui.AiScreen
 import com.tizaesi.landropserver.ui.DevScreen
+import com.tizaesi.landropserver.ui.DshScreen
 import com.tizaesi.landropserver.ui.Screen
 import com.tizaesi.landropserver.ui.ServerScreen
 import com.tizaesi.landropserver.ui.SettingsScreen
@@ -33,6 +35,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var toolbar: MaterialToolbar
     private lateinit var screens: List<Screen>
+    private lateinit var aiDsh: Screen
+    private var aiMode: String? = null
     private val views = arrayOfNulls<View>(5)
     private var currentIndex = -1
 
@@ -94,6 +98,7 @@ class MainActivity : AppCompatActivity() {
             AiScreen(this),
             SettingsScreen(this)
         )
+        aiDsh = DshScreen(this)
 
         bottomNav.setOnItemSelectedListener { item ->
             val index = when (item.itemId) {
@@ -154,15 +159,25 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         screens.forEach { it.onDestroy() }
+        aiDsh.onDestroy()
         super.onDestroy()
     }
 
+    private fun screenAt(index: Int): Screen =
+        if (index == 3 && Prefs.agentMode == "dsh") aiDsh else screens[index]
+
     private fun show(index: Int) {
         if (index == currentIndex && container.childCount > 0) return
+        // AI 页的模式变了：丢弃缓存的视图，重建
+        if (index == 3 && aiMode != Prefs.agentMode) {
+            views[3]?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
+            views[3] = null
+            aiMode = Prefs.agentMode
+        }
         currentIndex = index
         container.removeAllViews()
         // 页面视图只创建一次，切换底栏不丢状态（终端输出、对话记录都保留）
-        val view: View = views[index] ?: screens[index].create().also { views[index] = it }
+        val view: View = views[index] ?: screenAt(index).create().also { views[index] = it }
         (view.parent as? android.view.ViewGroup)?.removeView(view)
         container.addView(view)
         AppControl.currentTab = when (index) {
@@ -174,12 +189,24 @@ class MainActivity : AppCompatActivity() {
         }
         toolbar.setTitle(tabTitles[index])
         toolbar.setSubtitle(R.string.app_subtitle)
-        screens[index].refresh()
+        screenAt(index).refresh()
     }
 
     private fun refreshCurrent() {
         if (currentIndex in screens.indices) {
-            screens[currentIndex].refresh()
+            screenAt(currentIndex).refresh()
+        }
+    }
+
+    /** 供 DSH 页 / 设置页切换模式后立即重建 AI 页。 */
+    fun reloadAiTab() {
+        views[3]?.let { old -> (old.parent as? ViewGroup)?.removeView(old) }
+        views[3] = null
+        if (currentIndex == 3) {
+            currentIndex = -1
+            show(3)
+        } else {
+            bottomNav.selectedItemId = R.id.tab_ai
         }
     }
 

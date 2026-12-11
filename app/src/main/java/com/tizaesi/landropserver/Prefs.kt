@@ -169,6 +169,11 @@ object Prefs {
         get() = prefs.getString("dsh_token", "").orEmpty()
         set(value) = prefs.edit().putString("dsh_token", value).apply()
 
+    /** DSH 网页版监听的端口（dsh web --port）。 */
+    var dshPort: Int
+        get() = prefs.getInt("dsh_port", DshManager.DEFAULT_PORT)
+        set(value) = prefs.edit().putInt("dsh_port", value.coerceIn(1024, 65535)).apply()
+
     var dshModel: String
         get() = prefs.getString("dsh_model", "dsh") ?: "dsh"
         set(value) = prefs.edit().putString("dsh_model", value).apply()

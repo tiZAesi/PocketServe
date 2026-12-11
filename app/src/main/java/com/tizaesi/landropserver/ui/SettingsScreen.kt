@@ -23,6 +23,8 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import com.tizaesi.landropserver.Accents
 import com.tizaesi.landropserver.DocsActivity
+import com.tizaesi.landropserver.DshManager
+import com.tizaesi.landropserver.MainActivity
 import com.tizaesi.landropserver.LicenseActivity
 import com.tizaesi.landropserver.OpenSource
 import com.tizaesi.landropserver.Prefs
@@ -345,19 +347,20 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
         Dialogs.choose(activity, activity.getString(R.string.ai_agent_mode), options) { index ->
             if (index == 0) {
                 Prefs.agentMode = "builtin"
-                refresh()
             } else {
                 Prefs.agentMode = "dsh"
                 Dialogs.input(
                     activity,
-                    activity.getString(R.string.ai_dsh_url),
-                    "http://127.0.0.1:3091/v1",
-                    Prefs.dshUrl
-                ) { url ->
-                    if (url.isNotBlank()) Prefs.dshUrl = url.trim()
-                    refresh()
+                    "DSH 端口",
+                    DshManager.DEFAULT_PORT.toString(),
+                    Prefs.dshPort.toString(),
+                    numeric = true
+                ) { port ->
+                    port.trim().toIntOrNull()?.let { Prefs.dshPort = it }
                 }
             }
+            (activity as? MainActivity)?.reloadAiTab()
+            refresh()
         }
     }
 

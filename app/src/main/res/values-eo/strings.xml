@@ -129,6 +129,16 @@
     <string name="ai_agent_mode">Agent-reĝimo</string>
     <string name="ai_mode_builtin">Enkonstruita agento</string>
     <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="dsh_install">Instali DSH</string>
+    <string name="dsh_start">Starti DSH</string>
+    <string name="dsh_retry">Reprovi</string>
+    <string name="dsh_open_browser">Malfermi en retumilo</string>
+    <string name="dsh_offline">DSH ne funkcias</string>
+    <string name="dsh_offline_hint">Bezonas Node.js. Instalu kaj startu DSH en Termux, aŭ unue instalu Termux.</string>
+    <string name="dsh_need_termux">Termux ne estas instalita; ne eblas aŭtomate instali DSH</string>
+    <string name="dsh_running">DSH konektita</string>
+    <string name="dsh_switch_builtin">Uzi enkonstruitan agenton</string>
+    <string name="dsh_switch_dsh">Uzi DSH</string>
     <string name="ai_dsh_switch">Uzi DeepSeek Harness</string>
     <string name="ai_confirm_toggle">Konfirmi antaŭ uzo de iloj</string>
     <string name="ai_dsh_url">Adreso de DSH-pordego</string>

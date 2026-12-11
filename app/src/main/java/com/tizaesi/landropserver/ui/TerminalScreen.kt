@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
+import com.tizaesi.landropserver.DshManager
 import com.tizaesi.landropserver.Prefs
 import com.tizaesi.landropserver.TermuxBridge
 import com.tizaesi.landropserver.R
@@ -131,6 +132,7 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             })
         }
         keys.addView(keyChip(activity.getString(R.string.terminal_complete)) { complete() })
+        keys.addView(keyChip("DSH") { dshMenu() })
         keysRow.addView(keys)
         root.addView(keysRow)
 
@@ -258,6 +260,62 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             Snackbar.make(activity.window.decorView, R.string.termux_sent, Snackbar.LENGTH_SHORT).show()
         } else {
             Snackbar.make(activity.window.decorView, R.string.termux_failed, Snackbar.LENGTH_LONG).show()
+        }
+    }
+
+    /** 终端里的 DSH 入口：安装、启动、看状态，全部用真实命令。 */
+    private fun dshMenu() {
+        val context = activity
+        val options = listOf(
+            context.getString(R.string.dsh_install),
+            context.getString(R.string.dsh_start),
+            "查看安装指令",
+            "检查 DSH 状态"
+        )
+        Dialogs.choose(context, "DeepSeek Harness", options) { index ->
+            when (index) {
+                0 -> {
+                    if (!DshManager.hasTermux(context) && !DshManager.hasLocalNode()) {
+                        Snackbar.make(activity.window.decorView, R.string.dsh_need_termux, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.termux_install) { TermuxBridge.openInstallPage(context) }
+                            .show()
+                    } else {
+                        val channel = DshManager.install(context)
+                        appendAnsi("\u001b[90m# " + DshManager.installCommand() + "\u001b[0m\n")
+                        Snackbar.make(
+                            activity.window.decorView,
+                            if (channel == null) R.string.dsh_need_termux else R.string.termux_sent,
+                            Snackbar.LENGTH_LONG
+                        ).show()
+                    }
+                }
+                1 -> {
+                    if (!DshManager.hasTermux(context) && !DshManager.hasLocalNode()) {
+                        Snackbar.make(activity.window.decorView, R.string.dsh_need_termux, Snackbar.LENGTH_LONG).show()
+                    } else {
+                        DshManager.start(context)
+                        appendAnsi("\u001b[90m# " + DshManager.startCommand() + "\u001b[0m\n")
+                        Snackbar.make(activity.window.decorView, R.string.dsh_start, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+                2 -> {
+                    input.setText(DshManager.startCommand())
+                    input.setSelection(input.text.length)
+                    Snackbar.make(activity.window.decorView, DshManager.webUrl(), Snackbar.LENGTH_LONG).show()
+                }
+                else -> {
+                    executor.execute {
+                        val ready = DshManager.probe()
+                        activity.runOnUiThread {
+                            Snackbar.make(
+                                activity.window.decorView,
+                                if (ready) R.string.dsh_running else R.string.dsh_offline,
+                                Snackbar.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+            }
         }
     }
 

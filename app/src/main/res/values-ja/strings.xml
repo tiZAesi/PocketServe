@@ -129,6 +129,16 @@
     <string name="ai_agent_mode">Agent モード</string>
     <string name="ai_mode_builtin">内蔵 Agent</string>
     <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="dsh_install">DSH をインストール</string>
+    <string name="dsh_start">DSH を起動</string>
+    <string name="dsh_retry">再試行</string>
+    <string name="dsh_open_browser">ブラウザで開く</string>
+    <string name="dsh_offline">DSH は起動していません</string>
+    <string name="dsh_offline_hint">Node.js が必要です。Termux で DSH をインストールして起動するか、先に Termux を入れてください。</string>
+    <string name="dsh_need_termux">Termux が未インストールのため自動インストールできません</string>
+    <string name="dsh_running">DSH に接続しました</string>
+    <string name="dsh_switch_builtin">内蔵エージェントを使う</string>
+    <string name="dsh_switch_dsh">DSH を使う</string>
     <string name="ai_dsh_switch">DeepSeek Harness を使う</string>
     <string name="ai_confirm_toggle">ツール実行前に確認</string>
     <string name="ai_dsh_url">DSH ゲートウェイアドレス</string>

@@ -129,6 +129,16 @@
     <string name="ai_agent_mode">Agent 模式</string>
     <string name="ai_mode_builtin">内置 Agent</string>
     <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="dsh_install">安装 DSH</string>
+    <string name="dsh_start">启动 DSH</string>
+    <string name="dsh_retry">重试</string>
+    <string name="dsh_open_browser">浏览器打开</string>
+    <string name="dsh_offline">DSH 未运行</string>
+    <string name="dsh_offline_hint">需要 Node.js。可在 Termux 中安装并启动 DSH，或先安装 Termux。</string>
+    <string name="dsh_need_termux">未安装 Termux，无法自动安装 DSH</string>
+    <string name="dsh_running">DSH 已连接</string>
+    <string name="dsh_switch_builtin">用内置 Agent</string>
+    <string name="dsh_switch_dsh">用 DSH</string>
     <string name="ai_dsh_switch">使用 DeepSeek Harness</string>
     <string name="ai_confirm_toggle">工具执行前确认</string>
     <string name="ai_dsh_url">DSH 网关地址</string>

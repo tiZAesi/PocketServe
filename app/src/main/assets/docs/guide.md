@@ -107,6 +107,26 @@ Web 端的等价流程：先 `PUT /api/upload?path=/.landrop/tmp&name=site.zip` 
 - 「设置 → AI 模型」与「AI → 配置模型」是同一份配置。
 - 提示词：内置「通用助手 / 代码调试 / 文件整理 / 接口测试 / 服务器巡检」，也可以保存自己的提示词。
 
+## 把 Agent 换成 DSH
+
+内置 Agent 之外，可以直接用 DeepSeek Harness 当大脑。
+
+**安装（一次性）**
+
+1. 安装 Termux（F-Droid 版本）。
+2. 在 Termux 里执行一次 `echo "allow-external-apps=true" >> ~/.termux/termux.properties`，然后重启 Termux。
+3. 回到 PocketServe：终端页点 **DSH** 键 →「安装 DSH」。它会发送：
+   ```
+   pkg update -y && pkg install -y nodejs-lts && npm install -g @deepseek-ai/dsh
+   ```
+4. 安装完成后点「启动 DSH」，执行 `dsh web --port 34397 --no-open`。
+
+**切换**
+
+「设置 → AI → Agent 模式」选 **DeepSeek Harness**，AI 页就会直接内嵌 DSH 的网页版（默认 `http://127.0.0.1:34397/`），并注入移动端样式与当前主题色。想换回内置 Agent，选「内置 Agent」或在 DSH 页顶部点「用内置 Agent」。
+
+> 应用自身的终端没有 pty，所以安装必须走 Termux；如果共享目录的 `.landrop/bin` 里放了 node，也可以直接在应用内终端安装。
+
 ## 接入 DSH（MCP）
 
 App 本身就是一个 MCP 服务器。
