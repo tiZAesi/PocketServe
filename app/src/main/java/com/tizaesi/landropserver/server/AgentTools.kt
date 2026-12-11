@@ -574,6 +574,20 @@ object AgentTools {
         val cmd = args["cmd"]?.toString().orEmpty()
         if (cmd.isBlank()) return mapOf("ok" to false, "error" to "缺少 cmd")
         val timeout = ((args["timeoutMs"] as? Number)?.toInt() ?: 30_000).coerceIn(1000, 120_000)
+        // 有活跃 PTY 会话时，命令直接在用户看得见的终端里执行
+        val ptyOutput = com.tizaesi.landropserver.term.PtyBridge.capture(cmd, timeout)
+        if (ptyOutput != null) {
+            return mapOf(
+                "ok" to true,
+                "code" to 0,
+                "stdout" to ptyOutput.take(120_000),
+                "stderr" to "",
+                "ms" to 0,
+                "cwd" to Terminal.cwd,
+                "timedOut" to false,
+                "channel" to "pty"
+            )
+        }
         val result = Terminal.exec(cmd, args["cwd"]?.toString(), timeout)
         return mapOf(
             "ok" to (result.code == 0),
@@ -582,7 +596,8 @@ object AgentTools {
             "stderr" to result.stderr.take(20_000),
             "ms" to result.ms,
             "cwd" to result.cwd,
-            "timedOut" to result.timedOut
+            "timedOut" to result.timedOut,
+            "channel" to "exec"
         )
     }
 

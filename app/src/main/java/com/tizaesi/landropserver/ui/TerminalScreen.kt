@@ -26,6 +26,10 @@ import com.tizaesi.landropserver.TermuxBridge
 import com.tizaesi.landropserver.R
 import com.tizaesi.landropserver.server.Terminal
 import java.io.File
+import com.tizaesi.landropserver.term.Pty
+import com.tizaesi.landropserver.term.PtyBridge
+import com.tizaesi.landropserver.term.PtySession
+import com.tizaesi.landropserver.term.TerminalBuffer
 import java.util.concurrent.Executors
 
 /**
@@ -44,6 +48,11 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
     private lateinit var stopButton: MaterialButton
     private lateinit var scroll: ScrollView
     private var fontSize: Float = 12.5f
+    private var session: PtySession? = null
+    private var buffer: TerminalBuffer? = null
+    private var ptyMode = false
+    private var renderQueued = false
+    private val ptyCharsWide = 0
 
     // SGR 颜色（暗色终端友好的近似值）
     private val ansiColors = intArrayOf(
@@ -122,6 +131,19 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
         listOf("Esc" to "\u001b", "Tab" to "  ", "↑" to "", "↓" to "", "←" to "", "→" to "",
             "Ctrl" to "", "|" to " | ", "&&" to " && ", "/" to "/", "~" to "~", "-" to "-").forEach { (label, insert) ->
             keys.addView(keyChip(label) {
+                if (ptyMode) {
+                    when (label) {
+                        "↑" -> session?.write("\u001b[A")
+                        "↓" -> session?.write("\u001b[B")
+                        "←" -> session?.write("\u001b[D")
+                        "→" -> session?.write("\u001b[C")
+                        "Tab" -> session?.write("\t")
+                        "Esc" -> session?.write("\u001b")
+                        "Ctrl" -> session?.interrupt()
+                        else -> session?.write(insert)
+                    }
+                    return@keyChip
+                }
                 when (label) {
                     "↑" -> recallHistory(-1)
                     "↓" -> recallHistory(1)
@@ -179,8 +201,12 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = Ui.dp(context, 8) }
             setOnClickListener {
-                Terminal.cancel()
-                appendAnsi("\u001b[33m^C\u001b[0m\n")
+                if (ptyMode) {
+                    session?.interrupt()
+                } else {
+                    Terminal.cancel()
+                    appendAnsi("\u001b[33m^C\u001b[0m\n")
+                }
             }
         }
         inputRow.addView(stopButton)
@@ -191,9 +217,78 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             setPadding(0, Ui.dp(context, 4), 0, 0)
         })
 
-        appendAnsi("\u001b[90mPocketServe · " + Terminal.shellPath() + "\u001b[0m\n")
-        appendAnsi("\u001b[90m" + Terminal.cwd + "\u001b[0m\n\n")
+        if (Pty.available) {
+            startPty()
+        } else {
+            appendAnsi("\u001b[90mPocketServe · " + Terminal.shellPath() + "\u001b[0m\n")
+            appendAnsi("\u001b[90m" + Terminal.cwd + "\u001b[0m\n\n")
+        }
         return root
+    }
+
+    /** 启动应用内 PTY：真交互式 shell，vim/top 等可运行。 */
+    private fun startPty() {
+        val context = activity
+        val shell = "/system/bin/sh"
+        val cols = 80
+        val rows = 24
+        val env = arrayOf(
+            "HOME=" + Terminal.cwd,
+            "PWD=" + Terminal.cwd,
+            "PATH=" + Terminal.searchPath(),
+            "TERM=xterm-256color",
+            "LANG=C.UTF-8",
+            "TMPDIR=" + context.cacheDir.absolutePath
+        )
+        val buf = TerminalBuffer(rows, cols)
+        buffer = buf
+        val pty = PtySession(shell, Terminal.cwd, env, rows, cols)
+        val started = pty.start({ bytes, count ->
+            buf.feed(bytes, count)
+            activity.runOnUiThread { scheduleRender() }
+        }, {
+            activity.runOnUiThread {
+                ptyMode = false
+                appendAnsi("\n\u001b[90m[终端会话已结束，点「重连」重开]\u001b[0m\n")
+            }
+        })
+        if (!started) {
+            appendAnsi("\u001b[90mPTY 不可用，已退回逐条命令模式\u001b[0m\n")
+            return
+        }
+        ptyMode = true
+        session = pty
+        PtyBridge.attach(pty)
+        logView.text = ""
+        logView.post { fitPty() }
+    }
+
+    /** 根据视图尺寸推算行列数并同步给 pty。 */
+    private fun fitPty() {
+        val buf = buffer ?: return
+        val pty = session ?: return
+        val charWidth = logView.paint.measureText("M").coerceAtLeast(1f)
+        val lineHeight = logView.lineHeight.coerceAtLeast(1)
+        val usableW = scroll.width - Ui.dp(activity, 24)
+        val usableH = scroll.height - Ui.dp(activity, 20)
+        val cols = (usableW / charWidth).toInt().coerceIn(20, 200)
+        val rows = (usableH / lineHeight).toInt().coerceIn(8, 100)
+        buf.resize(rows, cols)
+        pty.resize(rows, cols)
+        scheduleRender()
+    }
+
+    private fun scheduleRender() {
+        if (renderQueued) return
+        renderQueued = true
+        logView.postDelayed({
+            renderQueued = false
+            val buf = buffer
+            if (buf != null) {
+                logView.text = buf.render()
+                scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+            }
+        }, 60)
     }
 
     private fun toolButton(text: String, onClick: () -> Unit): MaterialButton =
@@ -378,6 +473,13 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
     private fun runCommand(raw: String) {
         val cmd = raw.trim()
         if (cmd.isEmpty()) return
+        if (ptyMode) {
+            // PTY 模式：原样发送（保留引号与空格），回车执行
+            session?.write(raw + "\r")
+            input.setText("")
+            cwdLabel.text = Terminal.cwd
+            return
+        }
         input.setText("")
         appendAnsi("\u001b[36m❯\u001b[0m " + cmd + "\n")
         sendButton.isEnabled = false
@@ -453,6 +555,9 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
     }
 
     override fun onDestroy() {
+        PtyBridge.attach(null)
+        session?.close()
+        session = null
         executor.shutdownNow()
     }
 }

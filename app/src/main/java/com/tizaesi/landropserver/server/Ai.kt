@@ -32,6 +32,10 @@ object AiPresets {
             "默认服务商，中文与代码能力好，价格低"
         ),
         Provider(
+            "deepseek-reasoner", "DeepSeek 思考模型", "https://api.deepseek.com/v1", "deepseek-reasoner",
+            "https://platform.deepseek.com/api_keys", "先思考再回答，适合复杂任务"
+        ),
+        Provider(
             "dsh", "DSH / 本地网关", "http://127.0.0.1:3091/v1", "dsh",
             "https://github.com/deepseek-ai",
             "指向本机或局域网内的 DSH 兼容网关（需自行启动）"
@@ -307,6 +311,7 @@ object AiClient {
         } else null
 
         var round = 0
+        var stepCounter = 0
         while (round < maxRounds) {
             if (cancelled) {
                 onEvent(mapOf("type" to "error", "message" to "已取消"))
@@ -366,7 +371,16 @@ object AiClient {
             for ((index, call) in pending.withIndex()) {
                 if (call.name.isBlank()) continue
                 val id = call.id.ifBlank { "call_$index" }
+                stepCounter++
                 val argsMap = parseArgs(call.arguments.toString())
+                onEvent(
+                    mapOf(
+                        "type" to "step",
+                        "index" to (stepCounter + 1),
+                        "round" to round,
+                        "name" to call.name
+                    )
+                )
                 onEvent(mapOf("type" to "tool_start", "name" to call.name, "args" to argsMap))
                 val result = try {
                     if (AgentTools.needsConfirmation(call.name, argsMap) && !AgentTools.isSessionAllowed(call.name)) {
@@ -500,6 +514,10 @@ object AiClient {
                 json.optJSONObject("usage")?.let { usage ->
                     if (!usageSent) {
                         usageSent = true
+                        Prefs.addUsage(
+                            usage.optInt("prompt_tokens"),
+                            usage.optInt("completion_tokens")
+                        )
                         onEvent(
                             mapOf(
                                 "type" to "usage",

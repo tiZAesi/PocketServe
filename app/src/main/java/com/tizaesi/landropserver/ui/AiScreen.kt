@@ -47,6 +47,13 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
     private var streaming = false
     private var thinkingView: View? = null
     private var pendingAskLatch: CountDownLatch? = null
+    private lateinit var progressBar: com.google.android.material.progressindicator.LinearProgressIndicator
+    private lateinit var stepLabel: TextView
+    private lateinit var usageLabel: TextView
+    private var currentRaw = StringBuilder()
+    private var currentReasoning = StringBuilder()
+    private var reasoningView: TextView? = null
+    private var lastRenderAt = 0L
 
     override fun create(): View {
         val context = activity
@@ -89,6 +96,32 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
             }
         })
         root.addView(header)
+
+        // 任务进度 + 用量
+        val statusRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, Ui.dp(context, 4), 0, 0)
+        }
+        stepLabel = Ui.body(context, "").apply {
+            textSize = 11f
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        usageLabel = Ui.mono(context, "", 10.5f).apply {
+            setOnClickListener { showUsage() }
+        }
+        progressBar = com.google.android.material.progressindicator.LinearProgressIndicator(context).apply {
+            isIndeterminate = true
+            visibility = View.GONE
+            trackThickness = Ui.dp(context, 3)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = Ui.dp(context, 4) }
+        }
+        statusRow.addView(stepLabel)
+        statusRow.addView(usageLabel)
+        root.addView(statusRow)
+        root.addView(progressBar)
 
         scroll = ScrollView(context).apply {
             isFillViewport = true
@@ -143,6 +176,7 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
     }
 
     override fun refresh() {
+        refreshUsageLabel()
         val config = AiConfig.load()
         modeLabel.text = buildString {
             append(
@@ -309,6 +343,11 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
         bubble(text, fromUser = true)
         history.add("user" to text)
         val assistant = bubble("", fromUser = false)
+        currentRaw = StringBuilder()
+        currentReasoning = StringBuilder()
+        reasoningView = null
+        stepLabel.text = ""
+        progressBar.visibility = View.VISIBLE
         streaming = true
         sendButton.isEnabled = false
         stopButton.visibility = View.VISIBLE
@@ -325,6 +364,8 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
                 clearHandlers()
                 activity.runOnUiThread {
                     streaming = false
+                    progressBar.visibility = View.GONE
+                    stepLabel.text = ""
                     sendButton.isEnabled = true
                     stopButton.visibility = View.GONE
                     val reply = assistant.text?.toString().orEmpty()
@@ -339,7 +380,22 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
         when (event["type"]) {
             "delta" -> {
                 val text = event["content"]?.toString().orEmpty()
-                if (text.isNotEmpty()) bubbleView.append(text)
+                if (text.isNotEmpty()) {
+                    currentRaw.append(text)
+                    renderAssistant(bubbleView)
+                }
+            }
+            "reasoning" -> {
+                val text = event["content"]?.toString().orEmpty()
+                if (text.isNotEmpty() && Prefs.showReasoning) {
+                    currentReasoning.append(text)
+                    renderReasoning()
+                }
+            }
+            "step" -> {
+                val index = (event["index"] as? Number)?.toInt() ?: 0
+                val name = event["name"]?.toString().orEmpty()
+                stepLabel.text = "第 $index 步 · $name"
             }
             "tool_start" -> addToolCard(
                 event["name"]?.toString().orEmpty(),
@@ -352,13 +408,82 @@ class AiScreen(activity: AppCompatActivity) : Screen(activity) {
                 event["result"]?.toString().orEmpty().take(180),
                 event["ok"] != false
             )
-            "usage" -> appendSystem(
-                "tokens: ${event["promptTokens"]} / ${event["completionTokens"]}"
-            )
+            "usage" -> {
+                val prompt = (event["promptTokens"] as? Number)?.toInt() ?: 0
+                val completion = (event["completionTokens"] as? Number)?.toInt() ?: 0
+                usageLabel.text = "本次 ${fmtTokens((prompt + completion).toLong())} · 累计 ${fmtTokens(Prefs.usagePrompt() + Prefs.usageCompletion())}"
+                appendSystem("tokens: $prompt / $completion")
+            }
             "error" -> appendSystem("⚠ " + event["message"].toString())
             "done" -> Unit
         }
         scrollToBottom()
+    }
+
+    /** 流式渲染 Markdown：节流 120ms，避免每帧重排。 */
+    private fun renderAssistant(view: TextView) {
+        val now = System.currentTimeMillis()
+        if (now - lastRenderAt < 120 && currentRaw.length > 0) {
+            view.postDelayed({ renderAssistant(view) }, 120)
+            return
+        }
+        lastRenderAt = now
+        Markdown.apply(
+            view,
+            currentRaw.toString(),
+            MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimary),
+            MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurfaceContainerHighest),
+            MaterialColors.getColor(view, com.google.android.material.R.attr.colorOnSurfaceVariant)
+        )
+        scrollToBottom()
+    }
+
+    private fun renderReasoning() {
+        if (currentReasoning.isEmpty()) return
+        val context = activity
+        if (reasoningView == null) {
+            val card = Ui.card(context, 12).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = Ui.dp(context, 6) }
+            }
+            val body = Ui.cardBody(card)
+            body.setPadding(Ui.dp(context, 12), Ui.dp(context, 8), Ui.dp(context, 12), Ui.dp(context, 8))
+            body.addView(Ui.body(context, "思考过程").apply { textSize = 10.5f })
+            reasoningView = Ui.mono(context, "", 11f).apply {
+                setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                setPadding(0, Ui.dp(context, 4), 0, 0)
+            }
+            body.addView(reasoningView)
+            addAnimated(card)
+        }
+        reasoningView?.text = currentReasoning.toString()
+        scrollToBottom()
+    }
+
+    private fun fmtTokens(value: Long): String =
+        if (value >= 1000) String.format("%.1fk", value / 1000.0) else value.toString()
+
+    private fun showUsage() {
+        val context = activity
+        val text = buildString {
+            append("本次会话：").append(fmtTokens((currentRaw.length).toLong())).append(" 字符\n")
+            append("累计输入：").append(Prefs.usagePrompt()).append(" tokens\n")
+            append("累计输出：").append(Prefs.usageCompletion()).append(" tokens\n")
+            append("请求次数：").append(Prefs.usageCalls())
+        }
+        MaterialAlertDialogBuilder(context)
+            .setTitle("用量")
+            .setMessage(text)
+            .setPositiveButton(activity.getString(R.string.action_close), null)
+            .setNeutralButton("清零") { _, _ -> Prefs.resetUsage(); refreshUsageLabel() }
+            .show()
+    }
+
+    private fun refreshUsageLabel() {
+        if (::usageLabel.isInitialized) {
+            usageLabel.text = "累计 " + fmtTokens(Prefs.usagePrompt() + Prefs.usageCompletion())
+        }
     }
 
     // ------------------------------------------------------ 工具确认 / 提问

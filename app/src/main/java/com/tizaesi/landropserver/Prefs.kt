@@ -183,6 +183,34 @@ object Prefs {
         get() = prefs.getBoolean("confirm_tools", true)
         set(value) = prefs.edit().putBoolean("confirm_tools", value).apply()
 
+    // ---------------------------------------------------------------- 用量
+
+    fun addUsage(prompt: Int, completion: Int) {
+        if (prompt <= 0 && completion <= 0) return
+        prefs.edit()
+            .putLong("usage_prompt", prefs.getLong("usage_prompt", 0L) + prompt)
+            .putLong("usage_completion", prefs.getLong("usage_completion", 0L) + completion)
+            .putInt("usage_calls", prefs.getInt("usage_calls", 0) + 1)
+            .apply()
+    }
+
+    fun usagePrompt(): Long = prefs.getLong("usage_prompt", 0L)
+    fun usageCompletion(): Long = prefs.getLong("usage_completion", 0L)
+    fun usageCalls(): Int = prefs.getInt("usage_calls", 0)
+
+    fun resetUsage() {
+        prefs.edit()
+            .putLong("usage_prompt", 0L)
+            .putLong("usage_completion", 0L)
+            .putInt("usage_calls", 0)
+            .apply()
+    }
+
+    /** 是否显示模型思考过程。 */
+    var showReasoning: Boolean
+        get() = prefs.getBoolean("show_reasoning", true)
+        set(value) = prefs.edit().putBoolean("show_reasoning", value).apply()
+
     // ----------------------------------------------------------- 解释器路径
 
     /** 用户手工登记的解释器路径：id -> 绝对路径。 */
