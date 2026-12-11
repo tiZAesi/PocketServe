@@ -1,6 +1,7 @@
 package com.tizaesi.landropserver.server
 
 import com.tizaesi.landropserver.App
+import com.tizaesi.landropserver.AppControl
 import com.tizaesi.landropserver.Prefs
 import com.tizaesi.landropserver.ServerManager
 import com.tizaesi.landropserver.ServerService
@@ -148,6 +149,28 @@ object AgentTools {
             mapOf("name" to prop("string", "站点名", it = true))
         ),
         tool(
+            "ask_user", "向用户提问并给出可选项，等待用户选择后继续。需要用户确认方案时优先用它。",
+            mapOf(
+                "question" to prop("string", "要问的问题", it = true),
+                "options" to prop("array", "可选项文本列表，2-6 个"),
+                "allow_custom" to prop("boolean", "是否允许用户自行输入")
+            )
+        ),
+        tool(
+            "app_get_state", "读取应用当前状态：当前页签、主题色、明暗模式、语言、版本。", mapOf()
+        ),
+        tool(
+            "app_set_theme", "修改应用外观：主题色（mono/teal/blue/violet/green/amber/rose/auto）与明暗（system/light/dark）。",
+            mapOf(
+                "accent" to prop("string", "主题色 id"),
+                "mode" to prop("string", "system / light / dark")
+            )
+        ),
+        tool(
+            "app_open_tab", "切换应用底栏页面：server / terminal / dev / ai / settings。",
+            mapOf("tab" to prop("string", "页签 id", it = true))
+        ),
+        tool(
             "ai_chat", "让内置 AI 回答一个问题（不流式，适合一次性的子任务）。",
             mapOf(
                 "prompt" to prop("string", "问题或指令", it = true),
@@ -245,6 +268,14 @@ object AgentTools {
                 "ok" to true,
                 "result" to Sites.delete(args["name"]?.toString().orEmpty())
             )
+            "ask_user" -> askUser(args)
+            "app_get_state" -> appState()
+            "app_set_theme" -> appSetTheme(args)
+            "app_open_tab" -> {
+                val tab = args["tab"]?.toString().orEmpty()
+                AppControl.openTab(tab)
+                mapOf("ok" to true, "tab" to tab)
+            }
             "ai_chat" -> mapOf(
                 "ok" to true,
                 "reply" to AiClient.chatOnce(
@@ -265,6 +296,81 @@ object AgentTools {
         mapOf("ok" to false, "error" to e.message)
     } catch (e: Exception) {
         mapOf("ok" to false, "error" to (e.message ?: e.javaClass.simpleName))
+    }
+
+    // ------------------------------------------------------------ 确认与提问
+
+    /** 会改数据或执行代码的工具，执行前需要用户确认。 */
+    private val DANGEROUS = setOf(
+        "fs_write", "fs_delete", "fs_move", "fs_mkdir",
+        "term_exec", "run_code", "http_request",
+        "site_deploy", "site_delete", "project_create", "project_start", "project_stop",
+        "server_stop", "server_restart", "app_set_theme"
+    )
+
+    private val sessionAllowed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+
+    /** 界面提供的确认回调（AI 页设置，其它通道为空）。 */
+    @Volatile
+    var confirmHandler: ((String, Map<String, Any?>) -> Pair<Boolean, Boolean>)? = null
+
+    /** 界面提供的提问回调。 */
+    @Volatile
+    var askHandler: ((String, List<String>, Boolean) -> String?)? = null
+
+    fun needsConfirmation(tool: String, args: Map<String, Any?>): Boolean {
+        if (!Prefs.confirmTools) return false
+        if (tool !in DANGEROUS) return false
+        // http_request 只对写方法要求确认
+        if (tool == "http_request") {
+            val method = args["method"]?.toString()?.uppercase(java.util.Locale.US) ?: "GET"
+            return method !in setOf("GET", "HEAD", "OPTIONS")
+        }
+        return true
+    }
+
+    fun isSessionAllowed(tool: String): Boolean = tool in sessionAllowed
+
+    fun allowForSession(tool: String) {
+        sessionAllowed.add(tool)
+    }
+
+    fun clearSessionAllowed() {
+        sessionAllowed.clear()
+    }
+
+    private fun askUser(args: Map<String, Any?>): Map<String, Any?> {
+        val question = args["question"]?.toString().orEmpty().ifBlank { "请选择" }
+        val options = when (val raw = args["options"]) {
+            is List<*> -> raw.mapNotNull { it?.toString()?.takeIf { text -> text.isNotBlank() } }
+            is Array<*> -> raw.mapNotNull { it?.toString() }
+            else -> emptyList()
+        }.take(8)
+        val allowCustom = args["allow_custom"] == true || args["allow_custom"]?.toString() == "true"
+        val handler = askHandler
+            ?: return mapOf("ok" to false, "error" to "当前通道不支持提问，请直接继续或改为文字说明")
+        val answer = handler(question, options, allowCustom)
+            ?: return mapOf("ok" to false, "error" to "用户取消了选择", "cancelled" to true)
+        return mapOf("ok" to true, "answer" to answer)
+    }
+
+    private fun appState(): Map<String, Any?> = mapOf(
+        "ok" to true,
+        "tab" to AppControl.currentTab,
+        "accent" to Prefs.accent,
+        "themeMode" to Prefs.themeMode,
+        "agentMode" to Prefs.agentMode,
+        "version" to ServerManager.VERSION,
+        "language" to (java.util.Locale.getDefault().toString())
+    )
+
+    private fun appSetTheme(args: Map<String, Any?>): Map<String, Any?> {
+        args["accent"]?.toString()?.takeIf { it.isNotBlank() }?.let {
+            if (com.tizaesi.landropserver.Accents.items.any { item -> item.id == it }) Prefs.accent = it
+        }
+        args["mode"]?.toString()?.takeIf { it in setOf("system", "light", "dark") }?.let { Prefs.themeMode = it }
+        AppControl.reload()
+        return mapOf("ok" to true, "accent" to Prefs.accent, "mode" to Prefs.themeMode)
     }
 
     // ---------------------------------------------------------------- 各实现

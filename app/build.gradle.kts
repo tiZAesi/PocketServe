@@ -12,10 +12,11 @@ android {
         applicationId = "com.tizaesi.landropserver"
         minSdk = 26
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.1.0"
+        versionCode = 30
+        versionName = "3.0.0"
 
-        resourceConfigurations += listOf("zh", "en")
+        // 保留全部内置语言（zh 覆盖简/繁/粤），避免 aapt 裁掉其它语种
+        resourceConfigurations += listOf("zh", "en", "ru", "ja", "eo")
     }
 
     val releaseKeystore = file("landrop-release.jks")

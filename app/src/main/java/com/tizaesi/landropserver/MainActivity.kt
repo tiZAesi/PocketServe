@@ -126,11 +126,29 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ServerManager.onChange = { runOnUiThread { refreshCurrent() } }
+        // 让 AI 工具 / MCP 能改主题、切页、弹提示
+        AppControl.onReload = { runOnUiThread { recreate() } }
+        AppControl.onToast = { message -> runOnUiThread { Snackbar.make(container, message, Snackbar.LENGTH_SHORT).show() } }
+        AppControl.onOpenTab = { tab ->
+            runOnUiThread {
+                val id = when (tab.lowercase()) {
+                    "terminal" -> R.id.tab_terminal
+                    "dev" -> R.id.tab_dev
+                    "ai" -> R.id.tab_ai
+                    "settings" -> R.id.tab_settings
+                    else -> R.id.tab_server
+                }
+                bottomNav.selectedItemId = id
+            }
+        }
         refreshCurrent()
     }
 
     override fun onPause() {
         ServerManager.onChange = null
+        AppControl.onReload = null
+        AppControl.onToast = null
+        AppControl.onOpenTab = null
         super.onPause()
     }
 
@@ -147,6 +165,13 @@ class MainActivity : AppCompatActivity() {
         val view: View = views[index] ?: screens[index].create().also { views[index] = it }
         (view.parent as? android.view.ViewGroup)?.removeView(view)
         container.addView(view)
+        AppControl.currentTab = when (index) {
+            1 -> "terminal"
+            2 -> "dev"
+            3 -> "ai"
+            4 -> "settings"
+            else -> "server"
+        }
         toolbar.setTitle(tabTitles[index])
         toolbar.setSubtitle(R.string.app_subtitle)
         screens[index].refresh()

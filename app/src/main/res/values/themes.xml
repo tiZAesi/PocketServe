@@ -83,4 +83,12 @@
         <item name="colorOnPrimaryContainer">@color/accent_rose_on_container</item>
     </style>
 
+
+    <style name="ThemeOverlay.LanDrop.Mono" parent="">
+        <item name="colorPrimary">@color/accent_mono</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">@color/accent_mono_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_mono_on_container</item>
+    </style>
+
 </resources>

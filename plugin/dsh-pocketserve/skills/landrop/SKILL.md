@@ -78,8 +78,8 @@ MCP 工具不存在或调用报错 → 走第 6 节的 HTTP 降级，不要反�
 
 **在手机上构建这个 APK**
 
-1. `term_exec`：`bash plugin/dsh-landrop/tools/setup-android-env.sh`（幂等，装 JDK 17、SDK 35、Gradle 8.9、aapt2 包装）。
-2. `term_exec`：`bash plugin/dsh-landrop/tools/build-apk.sh`。
+1. `term_exec`：`bash plugin/dsh-pocketserve/tools/setup-android-env.sh`（幂等，装 JDK 17、SDK 35、Gradle 8.9、aapt2 包装）。
+2. `term_exec`：`bash plugin/dsh-pocketserve/tools/build-apk.sh`。
 3. 产物：`app/build/outputs/apk/release/app-release.apk`；用 `fs_list` 确认大小，再 `run_code` 或 `term_exec: ls -l` 复核。
 
 细节与排错见插件 `tools/README.md`（aapt2 exec format error、SDK licenses、内存不足、Gradle 下载超时）。

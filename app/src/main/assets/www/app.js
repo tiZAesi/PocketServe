@@ -1252,7 +1252,7 @@
         </div>
         <p class="about-meta">
           终端 <a href="/terminal">/terminal</a> · 开发环境 <a href="/dev">/dev</a> · AI 助手 <a href="/ai">/ai</a><br>
-          作者 tiZAesi · <a href="https://github.com/tiZAesi/LanDrop-Server" target="_blank" rel="noopener">GPL-3.0 源码</a>
+          作者 tiZAesi · <a href="https://github.com/tiZAesi/PocketServe" target="_blank" rel="noopener">GPL-3.0 源码</a>
         </p>
       </div>`,
       actions: [{ label: '关闭', kind: 'primary' }],

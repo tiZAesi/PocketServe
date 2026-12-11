@@ -1,5 +1,6 @@
 package com.tizaesi.landropserver.server
 
+import com.tizaesi.landropserver.Prefs
 import java.io.File
 import java.io.InputStream
 import java.util.Collections
@@ -33,6 +34,12 @@ object Terminal {
         private set
 
     private val customEnv = ConcurrentHashMap<String, String>()
+
+    private val BUILTINS = listOf(
+        "cd", "pwd", "export", "env", "clear", "help", "ls", "ll", "cd ..", "cat", "cp", "mv",
+        "rm", "mkdir", "touch", "find", "grep", "ps", "df", "du", "ip", "ping", "getprop",
+        "pm", "am", "dumpsys", "logcat", "curl", "unzip", "chmod", "echo", "date", "whoami"
+    )
     private val historyList = Collections.synchronizedList(ArrayList<String>())
 
     @Volatile
@@ -70,8 +77,68 @@ object Terminal {
 
     fun history(): List<String> = synchronized(historyList) { ArrayList(historyList) }
 
+    /**
+     * 命令补全：内置命令 + 当前目录文件名 + PATH 里的可执行文件。
+     * 返回最多 40 条候选（按前缀过滤）。
+     */
+    fun complete(input: String): List<String> {
+        val text = input
+        val word = text.substringAfterLast(' ').trim()
+        val dirPart = if (text.contains(' ')) text.substringBeforeLast(' ').trimEnd() + " " else ""
+        val results = LinkedHashSet<String>()
+        if (!text.contains(' ')) {
+            BUILTINS.filter { it.startsWith(word) }.forEach { results.add(it) }
+            pathBinaries().filter { it.startsWith(word) }.forEach { results.add(it) }
+        }
+        val filePrefix = word.substringAfterLast('/')
+        val baseDir = when {
+            word.startsWith("/") -> File(word.substringBeforeLast('/', "/").ifEmpty { "/" })
+            word.contains('/') -> File(cwd, word.substringBeforeLast('/'))
+            else -> File(cwd)
+        }
+        baseDir.listFiles()?.filter { it.name.startsWith(filePrefix) }?.sortedBy { it.name }?.take(30)?.forEach {
+            val prefixPath = word.substringBeforeLast('/', "").let { if (it.isEmpty()) "" else "$it/" }
+            val suffix = if (it.isDirectory) "/" else ""
+            results.add(dirPart + prefixPath + it.name + suffix)
+        }
+        return results.take(40)
+    }
+
+    private fun pathBinaries(): List<String> {
+        val names = LinkedHashSet<String>()
+        searchPath().split(':').forEach { dir ->
+            File(dir).listFiles()?.forEach { if (it.canExecute() && !it.isDirectory) names.add(it.name) }
+        }
+        return names.sorted()
+    }
+
     fun clearHistory() {
         historyList.clear()
+        try {
+            Prefs.saveTerminalHistory(emptyList())
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** 从本地配置恢复历史（进程重启后可用）。 */
+    fun loadHistory() {
+        try {
+            val saved = Prefs.terminalHistory()
+            if (saved.isNotEmpty()) {
+                synchronized(historyList) {
+                    historyList.clear()
+                    historyList.addAll(saved)
+                }
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun persistHistory() {
+        try {
+            Prefs.saveTerminalHistory(history())
+        } catch (_: Throwable) {
+        }
     }
 
     fun envMap(): Map<String, String> = buildMap {
@@ -176,6 +243,7 @@ object Terminal {
 
         if (historyList.size > 200) historyList.removeAt(0)
         historyList.add(raw)
+        if (historyList.size % 5 == 0) persistHistory()
 
         val outBuffer = StringBuilder()
         val errBuffer = StringBuilder()

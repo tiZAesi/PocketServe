@@ -476,7 +476,7 @@ B. 写 local.properties（仓库 .gitignore 已忽略）+ 用命令行覆盖 aap
 
 推荐直接跑封装脚本（自动处理上面两项）：
 
-   bash "$REPO_ROOT/plugin/dsh-landrop/tools/build-apk.sh"
+   bash "$REPO_ROOT/plugin/dsh-pocketserve/tools/build-apk.sh"
 
 需要导出的环境变量：
 

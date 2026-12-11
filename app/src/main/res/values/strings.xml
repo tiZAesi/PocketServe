@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LanDrop Server</string>
-    <string name="app_subtitle">局域网简易服务器</string>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">局域网服务器</string>
 
     <!-- 底栏 -->
     <string name="nav_server">服务</string>
@@ -13,154 +13,179 @@
     <!-- 服务页 -->
     <string name="status_running">运行中</string>
     <string name="status_stopped">已停止</string>
-    <string name="status_running_desc">同一局域网内的设备可通过下方地址访问</string>
-    <string name="status_stopped_desc">启动后手机即可提供文件站、终端与接口调试</string>
-    <string name="status_starting">正在启动…</string>
-    <string name="url_placeholder">启动后显示访问地址</string>
-    <string name="action_start">启动服务器</string>
-    <string name="action_stop">停止服务器</string>
-    <string name="action_open">浏览器打开</string>
+    <string name="status_running_desc">局域网内可通过下方地址访问</string>
+    <string name="status_stopped_desc">文件站、终端、接口调试与 AI</string>
+    <string name="status_starting">启动中…</string>
+    <string name="url_placeholder">启动后显示地址</string>
+    <string name="action_start">启动</string>
+    <string name="action_stop">停止</string>
+    <string name="action_open">打开</string>
     <string name="action_save">保存</string>
     <string name="action_cancel">取消</string>
     <string name="action_close">关闭</string>
-    <string name="action_grant">去授权</string>
+    <string name="action_grant">授权</string>
     <string name="action_run">运行</string>
     <string name="action_send">发送</string>
-    <string name="action_clear">清屏</string>
-    <string name="action_reset_token">重置令牌</string>
-    <string name="action_copy_token">复制令牌</string>
-    <string name="action_create">新建</string>
+    <string name="action_clear">清空</string>
+    <string name="action_reset_token">重置</string>
+    <string name="action_copy_token">复制</string>
+    <string name="action_create">创建</string>
     <string name="action_delete">删除</string>
-    <string name="action_stop_task">停止</string>
-
+    <string name="action_stop_task">中断</string>
+    <string name="action_edit">编辑</string>
+    <string name="action_preview">预览</string>
     <string name="copied">已复制</string>
-    <string name="open_failed">没有可用的浏览器</string>
+    <string name="open_failed">没有可用浏览器</string>
 
     <string name="qr_title">扫码访问</string>
-    <string name="qr_desc">用同一局域网的电脑或平板扫码打开</string>
-
-    <string name="stats_clients">在线设备</string>
-    <string name="stats_requests">已处理请求</string>
-    <string name="stats_uptime">运行时长</string>
-
+    <string name="qr_desc">同一局域网扫码打开</string>
+    <string name="stats_clients">在线</string>
+    <string name="stats_requests">请求</string>
+    <string name="stats_uptime">运行</string>
 
     <string name="share_dir">共享目录</string>
     <string name="share_password">访问密码</string>
-    <string name="password_none">未设置 · 局域网内设备可直接访问</string>
-    <string name="password_set">已启用 · 访问时需要输入密码</string>
-    <string name="share_port">监听端口</string>
+    <string name="password_none">未设置</string>
+    <string name="password_set">已启用</string>
+    <string name="share_port">端口</string>
     <string name="read_only">只读模式</string>
-    <string name="read_only_desc">网页端仅可浏览与下载，AI 也不能写入文件</string>
+    <string name="read_only_desc">禁止网页写入与 AI 写文件</string>
 
-    <string name="permission_title">需要「所有文件访问」权限</string>
-    <string name="permission_desc">授权后才能共享手机里的照片、文档等文件；未授权时仅共享应用专属目录。</string>
-    <string name="fallback_root">正在使用应用专属目录（权限不足）</string>
+    <string name="permission_title">需要文件访问权限</string>
+    <string name="permission_desc">未授权时仅共享应用私有目录</string>
+    <string name="fallback_root">私有目录（权限不足）</string>
 
-    <string name="dialog_root_title">选择共享目录</string>
+    <string name="dialog_root_title">共享目录</string>
     <string name="root_internal">内部存储</string>
-    <string name="root_app">应用专属目录</string>
+    <string name="root_app">应用目录</string>
     <string name="root_custom">自定义路径</string>
-    <string name="root_custom_hint">例如 /storage/emulated/0/Download</string>
-    <string name="root_invalid">目录不存在或不可访问</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">目录不可访问</string>
 
-    <string name="dialog_password_title">设置访问密码</string>
-    <string name="dialog_password_hint">留空表示不设置密码</string>
-    <string name="dialog_password_desc">设置后网页端需要先验证密码；已登录设备需重新验证。</string>
-
+    <string name="dialog_password_title">访问密码</string>
+    <string name="dialog_password_hint">留空表示不设密码</string>
+    <string name="dialog_password_desc">设置后访问需验证</string>
     <string name="dialog_port_title">监听端口</string>
-    <string name="dialog_port_hint">1024 – 65535</string>
-    <string name="port_invalid">请输入 1024 到 65535 之间的端口</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">端口需在 1024–65535</string>
 
+    <!-- 终端 -->
+    <string name="terminal_hint">输入命令</string>
+    <string name="terminal_notice">无 pty：交互式全屏程序不可用；命令以本应用身份运行</string>
+    <string name="terminal_history">历史命令</string>
+    <string name="terminal_font_up">字号 +</string>
+    <string name="terminal_font_down">字号 −</string>
+    <string name="terminal_complete">补全</string>
+    <string name="terminal_keys">扩展键</string>
+    <string name="terminal_help">输入 help 查看内置命令</string>
 
-    <!-- 终端页 -->
-    <string name="terminal_hint">输入命令，回车执行；支持管道与重定向</string>
-    <string name="terminal_notice">Android 没有 pty，交互式程序（vim、top 全屏模式）无法使用；命令以本应用身份运行。</string>
-
-    <!-- 开发页 -->
+    <!-- 开发 -->
     <string name="dev_runtimes">运行环境</string>
-    <string name="dev_runtimes_desc">自动探测手机上的解释器；找不到时可安装 Termux 或手动登记路径</string>
+    <string name="dev_runtimes_desc">探测解释器，缺失可手动登记路径</string>
     <string name="dev_probe">重新探测</string>
     <string name="dev_runner">代码速测</string>
-    <string name="dev_runner_desc">js 使用内置引擎，无需安装任何运行时</string>
+    <string name="dev_runner_desc">js 使用内置引擎，无需安装</string>
     <string name="dev_api">接口调试</string>
-    <string name="dev_api_desc">向任意 http/https 地址发请求，查看状态码与响应体</string>
+    <string name="dev_api_desc">向任意 http/https 地址发请求</string>
     <string name="dev_projects">项目</string>
-    <string name="dev_projects_desc">静态站点、Node、Python 与内置 JS 接口</string>
+    <string name="dev_projects_desc">静态站点、Node、Python、内置 JS 接口</string>
     <string name="dev_new_project">新建项目</string>
     <string name="dev_project_name">项目名</string>
     <string name="dev_no_runtime">未安装</string>
     <string name="dev_register_path">登记路径</string>
 
-    <!-- AI 页 -->
-    <string name="ai_hint">描述你要做的事，例如「看看 Download 目录里最大的文件」</string>
-    <string name="ai_need_key">尚未配置 API Key</string>
-    <string name="ai_need_key_desc">默认使用 DeepSeek。填入 Key 后即可对话，助手可以直接读写文件、执行命令。</string>
-    <string name="ai_configure">配置模型</string>
+    <string name="dev_sites">站点</string>
+    <string name="dev_sites_desc">模板建站或上传 zip，路径 /s/名字/</string>
+    <string name="dev_new_site">新建站点</string>
+    <string name="dev_upload_site">上传 zip</string>
+    <string name="dev_site_name">站点名</string>
+    <string name="dev_site_template">模板</string>
+    <string name="dev_site_ephemeral">临时站点（2 小时清理）</string>
+    <string name="dev_site_preview">预览</string>
+    <string name="dev_site_files">文件</string>
+    <string name="dev_site_expires">剩余 %1$s</string>
+    <string name="dev_site_permanent">长期</string>
+    <string name="dev_no_sites">暂无站点</string>
+
+    <!-- AI -->
+    <string name="ai_hint">输入指令</string>
+    <string name="ai_need_key">未配置 API Key</string>
+    <string name="ai_need_key_desc">默认 DeepSeek，填入 Key 即可使用</string>
+    <string name="ai_configure">模型设置</string>
     <string name="ai_provider">服务商</string>
     <string name="ai_base_url">接口地址</string>
     <string name="ai_model">模型</string>
     <string name="ai_api_key">API Key</string>
     <string name="ai_system_prompt">系统提示词</string>
     <string name="ai_tools">允许调用工具</string>
-    <string name="ai_clear_chat">清空对话</string>
-    <string name="ai_thinking">思考中…</string>
+    <string name="ai_clear_chat">清空</string>
+    <string name="ai_thinking">处理中…</string>
+    <string name="ai_agent_mode">Agent 模式</string>
+    <string name="ai_mode_builtin">内置 Agent</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">使用 DeepSeek Harness</string>
+    <string name="ai_confirm_toggle">工具执行前确认</string>
+    <string name="ai_dsh_url">DSH 网关地址</string>
+    <string name="ai_dsh_token">DSH 令牌</string>
+    <string name="ai_confirm_title">确认执行</string>
+    <string name="ai_confirm_desc">该工具会修改数据或执行命令</string>
+    <string name="ai_confirm_allow">允许</string>
+    <string name="ai_confirm_deny">拒绝</string>
+    <string name="ai_confirm_always">本次会话内允许同类操作</string>
+    <string name="ai_ask_submit">提交</string>
+    <string name="ai_ask_custom">其他…</string>
+    <string name="ai_ask_title">需要你确认</string>
+    <string name="ai_tool_failed">工具执行失败</string>
+    <string name="ai_stopped">已停止</string>
 
-    <!-- 设置页 -->
+    <!-- 设置 -->
     <string name="settings_access">访问与安全</string>
     <string name="settings_token">API 令牌</string>
-    <string name="settings_token_desc">供 DSH 插件、MCP 与脚本调用；泄露后请重置</string>
+    <string name="settings_token_desc">供 MCP 与脚本调用</string>
     <string name="settings_mcp">MCP 地址</string>
-    <string name="settings_mcp_desc">在 DSHA / DSH Go 里添加为 MCP 服务器</string>
+    <string name="settings_mcp_desc">填入 MCP 客户端</string>
     <string name="settings_ai">AI 模型</string>
-    <string name="settings_ai_desc">默认 DeepSeek，可换成任意 OpenAI 兼容服务</string>
-    <string name="settings_about">关于</string>
-    <string name="settings_version">版本 %1$s · GPL-3.0</string>
+    <string name="settings_ai_desc">默认 DeepSeek，可换任意兼容服务</string>
     <string name="settings_appearance">外观</string>
     <string name="settings_theme_color">主题色</string>
     <string name="settings_theme_mode">深色模式</string>
+    <string name="settings_language">语言</string>
     <string name="settings_docs">使用文档</string>
-    <string name="settings_docs_desc">离线说明书：上手、终端、站点、AI、MCP 与排障</string>
+    <string name="settings_docs_desc">离线说明</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_version">版本 %1$s · GPL-3.0</string>
+    <string name="settings_license">开源许可</string>
     <string name="docs_title">使用文档</string>
-    <string name="docs_missing">文档资源缺失，请重新安装应用。</string>
+    <string name="docs_missing">文档缺失</string>
     <string name="theme_mode_system">跟随系统</string>
     <string name="theme_mode_light">浅色</string>
     <string name="theme_mode_dark">深色</string>
     <string name="accent_auto">跟随系统</string>
-    <string name="server_starting">正在启动服务器…</string>
-    <string name="server_starting_hint">正在准备文件站、终端与开发环境</string>
-    <string name="dev_sites">站点</string>
-    <string name="dev_sites_desc">新建站点或上传 zip 源码包，立即用 /s/名字/ 预览</string>
-    <string name="dev_new_site">新建站点</string>
-    <string name="dev_upload_site">上传源码包</string>
-    <string name="dev_site_name">站点名</string>
-    <string name="dev_site_template">模板</string>
-    <string name="dev_site_ephemeral">临时站点（2 小时后自动清理）</string>
-    <string name="dev_site_preview">预览</string>
-    <string name="dev_site_files">文件</string>
-    <string name="dev_site_expires">剩余 %1$s</string>
-    <string name="dev_site_permanent">长期</string>
-    <string name="dev_no_sites">还没有站点。用模板新建，或上传 zip 源码包。</string>
-    <string name="settings_license">开源许可</string>
+    <string name="accent_mono">黑白</string>
+    <string name="accent_teal">青绿</string>
+    <string name="accent_blue">靛蓝</string>
+    <string name="accent_violet">紫罗兰</string>
+    <string name="accent_green">松绿</string>
+    <string name="accent_amber">琥珀</string>
+    <string name="accent_rose">玫瑰</string>
+    <string name="language_system">跟随系统</string>
 
-    <!-- 关于 / 许可 -->
+    <string name="server_starting">正在启动</string>
+    <string name="server_starting_hint">准备文件站与开发环境</string>
+
     <string name="about_title">关于</string>
-    <string name="about_body">LanDrop Server 把手机变成一台随身的局域网服务器：文件站、命令行、代码运行环境与接口调试都在本地完成，数据不出内网。\n\n版本 %1$s\n许可证：GPL-3.0\n作者：tiZAesi</string>
-    <string name="opensource_title">开源许可</string>
+    <string name="about_body">PocketServe %1$s\n手机上的局域网服务器\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">手机与访问设备需在同一 Wi-Fi；打不开时检查路由器 AP 隔离。</string>
 
-    <string name="license_viewer_title">开源许可证</string>
+    <string name="channel_server">服务器状态</string>
+    <string name="channel_server_desc">后台运行状态</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">正在启动…</string>
+    <string name="notify_permission_denied">未授予通知权限，服务仍会运行</string>
+    <string name="storage_permission_needed">需要文件访问权限</string>
+    <string name="license_viewer_title">开源许可</string>
     <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
-    <string name="license_missing">许可证文件缺失，请访问项目主页查看。</string>
-
-    <string name="tips_body">手机与访问设备需连接同一 Wi-Fi。若打不开页面，检查路由器是否开启了 AP 隔离，或系统是否限制了后台联网。</string>
-
-    <string name="channel_server">服务器运行状态</string>
-    <string name="channel_server_desc">显示 LanDrop Server 的后台运行状态</string>
-    <string name="notification_running">服务地址：%1$s</string>
-    <string name="notification_starting">正在启动服务器…</string>
-
-    <string name="notify_permission_denied">未授予通知权限，服务器仍会在后台运行</string>
-    <string name="storage_permission_needed">需要文件访问权限才能共享手机存储</string>
-
+    <string name="license_missing">许可证文件缺失</string>
+    <string name="opensource_title">开源许可</string>
     <string name="action_github">在 GitHub 打开</string>
-
 </resources>

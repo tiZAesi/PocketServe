@@ -28,6 +28,7 @@ object ExtendedApi {
         when {
             path == "/api/status" -> status(server, request, out, keepAlive)
             path == "/api/token" -> token(server, request, out, keepAlive)
+            path == "/api/theme" -> theme(server, request, out, keepAlive)
             path == "/api/token/rotate" -> rotateToken(server, request, out, keepAlive)
 
             path == "/api/term/session" -> termSession(server, request, out, keepAlive)
@@ -102,6 +103,34 @@ object ExtendedApi {
             "runtimes" to runtimes,
             "projects" to Projects.list(),
             "lastError" to server.hooks.lastError()
+        )
+        server.jsonPublic(request, out, 200, payload, keepAlive)
+    }
+
+    /** 当前外观：强调色 + 明暗，供 DSH 插件把网页主题对齐。 */
+    private fun theme(server: FileServer, request: HttpRequest, out: OutputStream, keepAlive: Boolean) {
+        val dark = server.darkThemePublic
+        val accent = com.tizaesi.landropserver.Accents.hex(Prefs.accent)
+        val payload = linkedMapOf<String, Any?>(
+            "accent" to accent,
+            "accentName" to Prefs.accent,
+            "mode" to Prefs.themeMode,
+            "dark" to dark,
+            "palette" to if (dark) {
+                mapOf(
+                    "primary" to accent, "onPrimary" to "#FFFFFF",
+                    "surface" to "#121212", "onSurface" to "#F2F2F2",
+                    "surfaceContainer" to "#1E1E1E", "onSurfaceVariant" to "#BDBDBD",
+                    "outline" to "#3A3A3A", "secondaryContainer" to "#2A2A2A"
+                )
+            } else {
+                mapOf(
+                    "primary" to accent, "onPrimary" to "#FFFFFF",
+                    "surface" to "#FAFAFA", "onSurface" to "#121212",
+                    "surfaceContainer" to "#EFEFEF", "onSurfaceVariant" to "#5B5B5B",
+                    "outline" to "#D5D5D5", "secondaryContainer" to "#E9E9E9"
+                )
+            }
         )
         server.jsonPublic(request, out, 200, payload, keepAlive)
     }

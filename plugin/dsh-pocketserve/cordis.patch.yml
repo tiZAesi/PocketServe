@@ -1,15 +1,22 @@
-# LanDrop Server 的 DSH 补丁层。
-# 两行：Host 上下文插件（系统提示 + skill），以及 MCP 客户端连接。
+# PocketServe（原 LanDrop Server）的 DSH 补丁层。
+# 两行：Host 上下文插件（系统提示 + skill + Web UI 主题代理），以及 MCP 客户端连接。
 # 写法依据 cordis-plugin-development 模板 templates/mcp/cordis.patch.yml 与 references/mcp-bundle.md。
+#
+# Web UI 客户端插件（client.js）不需要额外的一行：`dsh.client` 声明在 package.json 里，
+# Host 会按本包已启用的 Loader 条目把 `./client` 组合成浏览器 bundle
+# （见 references/ui-plugin.md「Client module」与 dsh-client-modules README）。
 
 - insert:
-    # 1) 宿主插件：向系统提示注入 LanDrop 能力说明，并注册 landrop skill。
+    # 1) 宿主插件：向系统提示注入 PocketServe 能力说明，注册 landrop skill，
+    #    并在 DSH 的 HTTP 服务上注册只读路由 /dsh-pocketserve/theme（供 Web UI 轮询调色板）。
     - id: landrop-context
-      name: '@tizaesi/dsh-landrop'
+      name: '@tizaesi/dsh-pocketserve'
       config: {}
 
     # 2) MCP 连接：App 在 /mcp 暴露 Streamable HTTP 端点。
     #    failOnStartupError: false —— App 没启动时只是没有工具，不会拖垮 DSH。
+    #    serverName 保持 landrop：它决定工具名前缀 mcp__landrop__*，改了会与
+    #    skills/landrop/references/tools.md 里的调用示例对不上。
     - id: landrop-mcp
       name: '@deepseek-ai/dsh-mcp-client'
       config:
@@ -27,7 +34,8 @@
 # 把上面的 url 换成手机地址，例如：
 #   url: http://192.168.1.7:8080/mcp
 # 地址在 App 首页或 GET /api/status 的 url 字段里；端口在 App 设置里可改。
-# 证书/跨域都无：LanDrop 是明文 HTTP，只在可信局域网使用。
+# 证书/跨域都无：PocketServe 是明文 HTTP，只在可信局域网使用。
+# 主题代理也读同一个地址：export POCKETSERVE_URL=http://192.168.1.7:8080
 
 # ── 改成 stdio 方式（Windows / 无 /mcp 端点的旧版 App）─────────────────────────
 # 用本包的零依赖桥脚本，把 /api/mcp/tool 包装成 stdio MCP：
@@ -37,8 +45,8 @@
 #       serverName: landrop
 #       transport: stdio
 #       command: node
-#       args: ['/absolute/path/to/plugin/dsh-landrop/mcp-stdio-bridge.mjs']
+#       args: ['/absolute/path/to/plugin/dsh-pocketserve/mcp-stdio-bridge.mjs']
 #       env:
 #         LANDROP_URL: http://192.168.1.7:8080
-#         LANDROP_TOKEN: !!js process.env.LANDROP_TOKEN
+#         LANDROP_TOKEN: !!js process.env.POCKETSERVE_TOKEN
 #       failOnStartupError: false

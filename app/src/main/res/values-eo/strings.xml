@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">Servilo por loka reto</string>
+
+    <!-- Malsupra breto -->
+    <string name="nav_server">Servilo</string>
+    <string name="nav_terminal">Terminalo</string>
+    <string name="nav_dev">Programado</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_settings">Agordoj</string>
+
+    <!-- Paĝo de servilo -->
+    <string name="status_running">Funkcias</string>
+    <string name="status_stopped">Haltigita</string>
+    <string name="status_running_desc">Atingebla en la loka reto per la suba adreso</string>
+    <string name="status_stopped_desc">Dosiera retejo, terminalo, API-testado kaj AI</string>
+    <string name="status_starting">Startigante…</string>
+    <string name="url_placeholder">Adreso aperos post startigo</string>
+    <string name="action_start">Starti</string>
+    <string name="action_stop">Halti</string>
+    <string name="action_open">Malfermi</string>
+    <string name="action_save">Konservi</string>
+    <string name="action_cancel">Nuligi</string>
+    <string name="action_close">Fermi</string>
+    <string name="action_grant">Permesi</string>
+    <string name="action_run">Ruli</string>
+    <string name="action_send">Sendi</string>
+    <string name="action_clear">Malplenigi</string>
+    <string name="action_reset_token">Restarigi</string>
+    <string name="action_copy_token">Kopii</string>
+    <string name="action_create">Krei</string>
+    <string name="action_delete">Forigi</string>
+    <string name="action_stop_task">Interrompi</string>
+    <string name="action_edit">Redakti</string>
+    <string name="action_preview">Antaŭvidi</string>
+    <string name="copied">Kopiite</string>
+    <string name="open_failed">Neniu retumilo disponebla</string>
+
+    <string name="qr_title">Atingi per QR-kodo</string>
+    <string name="qr_desc">Skanu en la sama loka reto por malfermi</string>
+    <string name="stats_clients">Interligitaj</string>
+    <string name="stats_requests">Petoj</string>
+    <string name="stats_uptime">Daŭro</string>
+
+    <string name="share_dir">Kunhava dosierujo</string>
+    <string name="share_password">Alirpasvorto</string>
+    <string name="password_none">Ne agordita</string>
+    <string name="password_set">Aktiva</string>
+    <string name="share_port">Pordo</string>
+    <string name="read_only">Nurlega reĝimo</string>
+    <string name="read_only_desc">Malpermesas skribon per retpaĝo kaj skribadon de dosieroj fare de AI</string>
+
+    <string name="permission_title">Dosiera alirpermeso bezonata</string>
+    <string name="permission_desc">Sen permeso kunhavigiĝas nur la privata dosierujo de la programo</string>
+    <string name="fallback_root">Privata dosierujo (sen permeso)</string>
+
+    <string name="dialog_root_title">Kunhava dosierujo</string>
+    <string name="root_internal">Interna konservejo</string>
+    <string name="root_app">Dosierujo de la programo</string>
+    <string name="root_custom">Propra vojo</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">Dosierujo ne alirebla</string>
+
+    <string name="dialog_password_title">Alirpasvorto</string>
+    <string name="dialog_password_hint">Malplena signifas neniun pasvorton</string>
+    <string name="dialog_password_desc">Post agordo necesas konfirmo por aliri</string>
+    <string name="dialog_port_title">Aŭskulta pordo</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">Pordo estu en 1024–65535</string>
+
+    <!-- Terminalo -->
+    <string name="terminal_hint">Enigu komandon</string>
+    <string name="terminal_notice">Sen pty: interagaj plenekranaj programoj ne disponeblas; komandoj rulas kiel la programo mem</string>
+    <string name="terminal_history">Komanda historio</string>
+    <string name="terminal_font_up">Tiparo +</string>
+    <string name="terminal_font_down">Tiparo −</string>
+    <string name="terminal_complete">Kompletigo</string>
+    <string name="terminal_keys">Etendaj klavoj</string>
+    <string name="terminal_help">Enigu help por vidi la enkonstruitajn komandojn</string>
+
+    <!-- Programado -->
+    <string name="dev_runtimes">Rulaj medioj</string>
+    <string name="dev_runtimes_desc">Detektas interpretilojn; mankantajn eblas registri mane per vojo</string>
+    <string name="dev_probe">Redetekti</string>
+    <string name="dev_runner">Rapida provo de kodo</string>
+    <string name="dev_runner_desc">js uzas la enkonstruitan motoron, instalado ne necesas</string>
+    <string name="dev_api">API-testado</string>
+    <string name="dev_api_desc">Sendas petojn al iu ajn http/https adreso</string>
+    <string name="dev_projects">Projektoj</string>
+    <string name="dev_projects_desc">Staticaj retejoj, Node, Python, enkonstruitaj JS-interfacoj</string>
+    <string name="dev_new_project">Nova projekto</string>
+    <string name="dev_project_name">Nomo de projekto</string>
+    <string name="dev_no_runtime">Ne instalita</string>
+    <string name="dev_register_path">Registri vojon</string>
+
+    <string name="dev_sites">Retejoj</string>
+    <string name="dev_sites_desc">Kreu per ŝablono aŭ alŝutu zip; vojo /s/nomo/</string>
+    <string name="dev_new_site">Nova retejo</string>
+    <string name="dev_upload_site">Alŝuti zip</string>
+    <string name="dev_site_name">Nomo de retejo</string>
+    <string name="dev_site_template">Ŝablono</string>
+    <string name="dev_site_ephemeral">Provizora retejo (forviŝo post 2 horoj)</string>
+    <string name="dev_site_preview">Antaŭvidi</string>
+    <string name="dev_site_files">Dosieroj</string>
+    <string name="dev_site_expires">Restas %1$s</string>
+    <string name="dev_site_permanent">Konstanta</string>
+    <string name="dev_no_sites">Neniu retejo</string>
+
+    <!-- AI -->
+    <string name="ai_hint">Enigu ordonon</string>
+    <string name="ai_need_key">API Key ne agordita</string>
+    <string name="ai_need_key_desc">Defaŭlte DeepSeek; enigu Key por uzi</string>
+    <string name="ai_configure">Agordoj de modelo</string>
+    <string name="ai_provider">Provizanto</string>
+    <string name="ai_base_url">Adreso de API</string>
+    <string name="ai_model">Modelo</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_system_prompt">Sistema instrukcio</string>
+    <string name="ai_tools">Permesi alvokon de iloj</string>
+    <string name="ai_clear_chat">Malplenigi</string>
+    <string name="ai_thinking">Prilaborante…</string>
+    <string name="ai_agent_mode">Agent-reĝimo</string>
+    <string name="ai_mode_builtin">Enkonstruita agento</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">Uzi DeepSeek Harness</string>
+    <string name="ai_confirm_toggle">Konfirmi antaŭ uzo de iloj</string>
+    <string name="ai_dsh_url">Adreso de DSH-pordego</string>
+    <string name="ai_dsh_token">DSH-ĵetono</string>
+    <string name="ai_confirm_title">Konfirmi plenumon</string>
+    <string name="ai_confirm_desc">Ĉi tiu ilo ŝanĝas datumojn aŭ plenumas komandojn</string>
+    <string name="ai_confirm_allow">Permesi</string>
+    <string name="ai_confirm_deny">Rifuzi</string>
+    <string name="ai_confirm_always">Permesi similajn agojn en ĉi tiu seanco</string>
+    <string name="ai_ask_submit">Sendi</string>
+    <string name="ai_ask_custom">Alia…</string>
+    <string name="ai_ask_title">Necesas konfirmo</string>
+    <string name="ai_tool_failed">Plenumo de ilo malsukcesis</string>
+    <string name="ai_stopped">Haltigita</string>
+
+    <!-- Agordoj -->
+    <string name="settings_access">Aliro kaj sekureco</string>
+    <string name="settings_token">API-ĵetono</string>
+    <string name="settings_token_desc">Por MCP kaj skriptoj</string>
+    <string name="settings_mcp">Adreso de MCP</string>
+    <string name="settings_mcp_desc">Enigu en MCP-klienton</string>
+    <string name="settings_ai">AI-modelo</string>
+    <string name="settings_ai_desc">Defaŭlte DeepSeek; eblas uzi alian kongruan servon</string>
+    <string name="settings_appearance">Aspekto</string>
+    <string name="settings_theme_color">Koloro de etoso</string>
+    <string name="settings_theme_mode">Malhela reĝimo</string>
+    <string name="settings_language">Lingvo</string>
+    <string name="settings_docs">Dokumentaro</string>
+    <string name="settings_docs_desc">Senreta klarigo</string>
+    <string name="settings_about">Pri la programo</string>
+    <string name="settings_version">Versio %1$s · GPL-3.0</string>
+    <string name="settings_license">Malfermkoda permesilo</string>
+    <string name="docs_title">Dokumentaro</string>
+    <string name="docs_missing">Dokumentaro mankas</string>
+    <string name="theme_mode_system">Laŭ sistemo</string>
+    <string name="theme_mode_light">Hela</string>
+    <string name="theme_mode_dark">Malhela</string>
+    <string name="accent_auto">Laŭ sistemo</string>
+    <string name="accent_mono">Monokroma</string>
+    <string name="accent_teal">Turkisa</string>
+    <string name="accent_blue">Indiga</string>
+    <string name="accent_violet">Violkolora</string>
+    <string name="accent_green">Pinea</string>
+    <string name="accent_amber">Sukcena</string>
+    <string name="accent_rose">Roza</string>
+    <string name="language_system">Laŭ sistemo</string>
+
+    <string name="server_starting">Startigante</string>
+    <string name="server_starting_hint">Preparante dosieran retejon kaj evoluigan medion</string>
+
+    <string name="about_title">Pri la programo</string>
+    <string name="about_body">PocketServe %1$s\nServilo por loka reto en la poŝtelefono\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">La poŝtelefono kaj la alira aparato devas esti en la sama Wi-Fi; se malfermo malsukcesas, kontrolu AP-izoladon en la enkursigilo.</string>
+
+    <string name="channel_server">Stato de servilo</string>
+    <string name="channel_server_desc">Stato de fona funkciado</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">Startigante…</string>
+    <string name="notify_permission_denied">Sciigpermeso ne donita; la servo daŭre funkcias</string>
+    <string name="storage_permission_needed">Dosiera alirpermeso bezonata</string>
+    <string name="license_viewer_title">Malfermkoda permesilo</string>
+    <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
+    <string name="license_missing">Permesila dosiero mankas</string>
+    <string name="opensource_title">Malfermkoda permesilo</string>
+    <string name="action_github">Malfermi en GitHub</string>
+</resources>

@@ -45,6 +45,8 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
     private lateinit var versionValue: TextView
     private lateinit var accentValue: TextView
     private lateinit var themeModeValue: TextView
+    private lateinit var languageValue: TextView
+    private lateinit var agentModeValue: TextView
 
     override fun create(): View {
         val context = activity
@@ -119,6 +121,12 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
         themeModeValue = (modeRow.getChildAt(1) as LinearLayout).getChildAt(1) as TextView
         lookBody.addView(modeRow)
         lookBody.addView(Ui.divider(context))
+        val languageRow = Ui.row(
+            context, R.drawable.ic_code, context.getString(R.string.settings_language), " "
+        ) { showLanguageDialog() }
+        languageValue = (languageRow.getChildAt(1) as LinearLayout).getChildAt(1) as TextView
+        lookBody.addView(languageRow)
+        lookBody.addView(Ui.divider(context))
         lookBody.addView(
             Ui.row(
                 context, R.drawable.ic_info, context.getString(R.string.settings_docs),
@@ -190,6 +198,12 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
         ) { showAiDialog() }
         aiValue = (aiRow.getChildAt(1) as LinearLayout).getChildAt(1) as TextView
         aiBody.addView(aiRow)
+        aiBody.addView(Ui.divider(context))
+        val agentRow = Ui.row(
+            context, R.drawable.ic_terminal, context.getString(R.string.ai_agent_mode), " "
+        ) { showAgentModeDialog() }
+        agentModeValue = (agentRow.getChildAt(1) as LinearLayout).getChildAt(1) as TextView
+        aiBody.addView(agentRow)
         content.addView(aiCard)
 
         // ----------------------------------------------------------------- 关于
@@ -230,7 +244,11 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
         val config = AiConfig.load()
         aiValue.text = config.provider + " · " + config.model + if (config.configured) "" else "（未配置 Key）"
         versionValue.text = activity.getString(R.string.settings_version, ServerManager.VERSION)
-        accentValue.text = Accents.current().label
+        accentValue.text = Accents.label(activity)
+        languageValue.text = currentLanguageLabel()
+        agentModeValue.setText(
+            if (Prefs.agentMode == "dsh") R.string.ai_mode_dsh else R.string.ai_mode_builtin
+        )
         themeModeValue.setText(
             when (Prefs.themeMode) {
                 "light" -> R.string.theme_mode_light
@@ -270,7 +288,7 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
                     }
                 }
                 isClickable = true
-                contentDescription = item.label
+                contentDescription = context.getString(item.labelRes)
                 setOnClickListener {
                     Prefs.accent = item.id
                     activity.recreate()
@@ -283,6 +301,64 @@ class SettingsScreen(activity: AppCompatActivity) : Screen(activity) {
             .setView(row)
             .setNegativeButton(context.getString(R.string.action_close), null)
             .show()
+    }
+
+    /** 应用内语言切换（AppCompat 的 per-app locale，重启进程后依然生效）。 */
+    private fun showLanguageDialog() {
+        val labels = listOf(
+            activity.getString(R.string.language_system),
+            "简体中文", "繁體中文（台灣）", "粵語（香港）", "English", "Русский", "日本語", "Esperanto"
+        )
+        val tags = listOf("", "zh-CN", "zh-TW", "zh-HK", "en", "ru", "ja", "eo")
+        Dialogs.choose(activity, activity.getString(R.string.settings_language), labels) { index ->
+            val locales = if (tags[index].isEmpty()) {
+                androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+            } else {
+                androidx.core.os.LocaleListCompat.forLanguageTags(tags[index])
+            }
+            androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(locales)
+            activity.recreate()
+        }
+    }
+
+    private fun currentLanguageLabel(): String {
+        val locales = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()
+        if (locales.isEmpty) return activity.getString(R.string.language_system)
+        return when (locales.toLanguageTags()) {
+            "zh-CN" -> "简体中文"
+            "zh-TW" -> "繁體中文（台灣）"
+            "zh-HK" -> "粵語（香港）"
+            "en" -> "English"
+            "ru" -> "Русский"
+            "ja" -> "日本語"
+            "eo" -> "Esperanto"
+            else -> locales.toLanguageTags()
+        }
+    }
+
+    /** 内置 Agent / DeepSeek Harness 二选一；选 DSH 时补网关地址。 */
+    private fun showAgentModeDialog() {
+        val options = listOf(
+            activity.getString(R.string.ai_mode_builtin),
+            activity.getString(R.string.ai_mode_dsh)
+        )
+        Dialogs.choose(activity, activity.getString(R.string.ai_agent_mode), options) { index ->
+            if (index == 0) {
+                Prefs.agentMode = "builtin"
+                refresh()
+            } else {
+                Prefs.agentMode = "dsh"
+                Dialogs.input(
+                    activity,
+                    activity.getString(R.string.ai_dsh_url),
+                    "http://127.0.0.1:3091/v1",
+                    Prefs.dshUrl
+                ) { url ->
+                    if (url.isNotBlank()) Prefs.dshUrl = url.trim()
+                    refresh()
+                }
+            }
+        }
     }
 
     private fun showThemeModeDialog() {

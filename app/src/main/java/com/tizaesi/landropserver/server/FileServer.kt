@@ -85,6 +85,7 @@ class FileServer(
     val hooks: HostHooks get() = host
     val rootDirPublic: File get() = root
     val readOnlyPublic: Boolean get() = readOnly
+    val darkThemePublic: Boolean get() = darkTheme
     val startedAtMillisPublic: Long get() = startedAt.get()
     val requestCountPublic: Long get() = requests.get()
     val activeConnectionsPublic: Int get() = active.get()

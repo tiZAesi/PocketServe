@@ -1,4 +1,4 @@
-# dsh-landrop · 把手机上的 LanDrop Server 接进 DeepSeek Harness
+# dsh-pocketserve · 把手机上的 LanDrop Server 接进 DeepSeek Harness
 
 LanDrop Server 是一个 Android 应用：一键起局域网文件站，并附带内置终端、运行环境、
 项目脚手架、接口调试台和内置 AI。这个 DSH 插件包把这些能力接进 Harness：
@@ -11,15 +11,17 @@ LanDrop Server 是一个 Android 应用：一键起局域网文件站，并附�
 - **stdio 桥** —— DSH 跑在电脑上时，`mcp-stdio-bridge.mjs` 把 `/api/mcp/tool` 包装成 stdio MCP；
 - **Android 构建工具链** —— 在 arm64 手机上装 JDK/SDK/Gradle 并构建 APK，含 aapt2 的 qemu 包装。
 
-包名 `@tizaesi/dsh-landrop`（npm 规范要求全小写，所以不是 `@tiZAesi`）。
+包名 `@tizaesi/dsh-pocketserve`（npm 规范要求全小写，所以不是 `@tiZAesi`）。
 
 ## 装了什么
 
 | 文件 | 作用 |
 | --- | --- |
-| `package.json` | bundle manifest：`dsh.bundle.patch` 指向补丁，导出 locale 与 icon |
+| `package.json` | bundle manifest：`dsh.bundle.patch` 指向补丁，`dsh.client` 声明 Web UI 入口，导出 client / locale / icon |
 | `cordis.patch.yml` | 插入两行：`landrop-context`（本插件）+ `landrop-mcp`（`@deepseek-ai/dsh-mcp-client`） |
-| `index.js` | 宿主插件：注册系统提示段落，并把 `skills/landrop` 注册成内存 skill |
+| `index.js` | 宿主插件：注册系统提示段落与 `skills/landrop`，并注册只读主题代理 `/dsh-pocketserve/theme` |
+| `client.js` | Web UI 客户端插件：移动端响应式布局 + 跟随 PocketServe 调色板 |
+| `docs/web-ui.md` | Web UI 适配两个能力的说明、配置、断点行为与已知限制 |
 | `locale/zh.json`、`locale/en.json` | 插件管理界面里的标题与描述 |
 | `icon.svg` | 原创图标：服务器单元 + 局域网信号 |
 | `skills/landrop/SKILL.md` | 提示词工程主体：能力清单、决策树、无障碍流程、排障、安全 |
@@ -36,13 +38,13 @@ LanDrop Server 是一个 Android 应用：一键起局域网文件站，并附�
 在 DSH 里（推荐，也是插件规范的路径）：
 
 ```text
-plugin_manager({ action: "install_bundle", target: "/绝对路径/landrop-server/plugin/dsh-landrop" })
+plugin_manager({ action: "install_bundle", target: "/绝对路径/landrop-server/plugin/dsh-pocketserve" })
 ```
 
 等价的命令行形式（同样由 dsh 完成安装，不要手写 profile 的 `package.json` / `cordis.patch.yml`）：
 
 ```bash
-dsh plugin --profile <profile名> add /绝对路径/landrop-server/plugin/dsh-landrop
+dsh plugin --profile <profile名> add /绝对路径/landrop-server/plugin/dsh-pocketserve
 ```
 
 安装后：
@@ -97,7 +99,7 @@ export LANDROP_TOKEN='在 App「设置 → API 令牌」里复制的值'
 ## 目录结构
 
 ```text
-plugin/dsh-landrop/
+plugin/dsh-pocketserve/
 ├── package.json              # bundle manifest（dsh.bundle.patch / exports / files）
 ├── cordis.patch.yml          # 补丁行：landrop-context + landrop-mcp
 ├── index.js                  # 宿主插件（系统提示 + skill 注册）
@@ -199,3 +201,21 @@ plugin/dsh-landrop/
 ## 许可证
 
 插件包随 LanDrop 仓库一起以 GPL-3.0-or-later 分发；`icon.svg` 为原创图形。
+
+## Web UI 适配
+
+`client.js` 是同一个 bundle 的浏览器半边（`package.json` 的 `dsh.client` + `exports["./client"]`，
+不需要额外的补丁行），装上后在 DSH 网页里直接生效：
+
+- **手机布局**：≤720px 收起侧栏、聊天列占满、输入区贴底、按钮触控目标 ≥44px、代码块横向滚动；
+  ≤400px 再收一档留白。桌面（≥1280px）不受影响。
+- **主题跟随**：每 15 秒（以及标签页重新可见时）读一次 PocketServe 的 `GET /api/theme`，
+  把强调色写进 `--ps-*` 变量与 DSH 的 `--dsw-alias-brand-primary` / `state-business-primary` /
+  `link`，明暗只在手机侧模式变化时跟随一次。失败不弹窗，保留 DSH 原生主题
+  （连续失败 3 次后降为 5 分钟一次）。
+- **开关**：设置 → 通用 → 「移动端适配与主题跟随」，两个开关默认都开，按浏览器保存在
+  `localStorage`。
+- **地址与令牌**：宿主机 `export POCKETSERVE_URL=… POCKETSERVE_TOKEN=…`；浏览器不跨源取数，
+  而是走本插件注册的同源只读路由 `GET /dsh-pocketserve/theme`（`index.js` 代取）。
+
+完整说明（扩展点、字段映射、断点行为、已知限制）见 [`docs/web-ui.md`](docs/web-ui.md)。

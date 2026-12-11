@@ -1,8 +1,8 @@
-# LanDrop Server
+# PocketServe
 
 把一台 Android 手机变成随身的局域网服务器：**文件站 + 内置终端 + 前后端开发环境 + 接口调试台 + 内置 AI 助手**，并对外暴露 MCP，让 DeepSeek Harness（DSH / DSHA / DSH Go）可以直接驱动它。
 
-本项目基于 [tiZAesi/LanDrop](https://github.com/tiZAesi/LanDrop)（GPL-3.0）改造，独立仓库为 [tiZAesi/LanDrop-Server](https://github.com/tiZAesi/LanDrop-Server)：保留原有文件站的全部能力，定位从「局域网文件分享」转为「局域网简易服务器」。
+本项目基于 [tiZAesi/LanDrop](https://github.com/tiZAesi/LanDrop)（GPL-3.0）改造，独立仓库为 [tiZAesi/PocketServe](https://github.com/tiZAesi/PocketServe)：保留原有文件站的全部能力，定位从「局域网文件分享」转为「局域网简易服务器」。
 
 ---
 

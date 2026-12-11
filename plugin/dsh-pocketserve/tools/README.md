@@ -27,16 +27,16 @@ x86_64 主机也能跑，脚本会自动跳过 qemu 包装。
 
 ```bash
 # 1. 装环境（幂等，可反复运行）
-bash plugin/dsh-landrop/tools/setup-android-env.sh
+bash plugin/dsh-pocketserve/tools/setup-android-env.sh
 
 # 2. 构建 release APK
-bash plugin/dsh-landrop/tools/build-apk.sh
+bash plugin/dsh-pocketserve/tools/build-apk.sh
 
 # 一步到位（环境已就绪时不要 --setup）
-bash plugin/dsh-landrop/tools/build-apk.sh --setup
+bash plugin/dsh-pocketserve/tools/build-apk.sh --setup
 
 # 调试版
-bash plugin/dsh-landrop/tools/build-apk.sh --debug
+bash plugin/dsh-pocketserve/tools/build-apk.sh --debug
 ```
 
 常用环境变量：
@@ -134,7 +134,7 @@ sudo apt-get update
 
 ```json
 // mcp__landrop__term_exec
-{ "cmd": "bash plugin/dsh-landrop/tools/build-apk.sh", "timeoutMs": 600000 }
+{ "cmd": "bash plugin/dsh-pocketserve/tools/build-apk.sh", "timeoutMs": 600000 }
 ```
 
 首次构建要下依赖，给足超时（10 分钟）；失败时脚本会打印最后 40 行日志和可能原因。

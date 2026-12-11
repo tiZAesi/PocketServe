@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "LanDrop phone server",
-    "description": "Connects the phone's LanDrop Server to DSH so its file station, built-in terminal, runtimes, projects, and AI tools become callable tools."
-  }
-}

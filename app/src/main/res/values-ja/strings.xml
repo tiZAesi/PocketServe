@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">ローカルネットワークサーバー</string>
+
+    <!-- 底栏 -->
+    <string name="nav_server">サービス</string>
+    <string name="nav_terminal">ターミナル</string>
+    <string name="nav_dev">開発</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- 服务页 -->
+    <string name="status_running">実行中</string>
+    <string name="status_stopped">停止済み</string>
+    <string name="status_running_desc">LAN 内から下のアドレスでアクセス可能</string>
+    <string name="status_stopped_desc">ファイル共有サイト、ターミナル、API デバッグ、AI</string>
+    <string name="status_starting">起動中…</string>
+    <string name="url_placeholder">起動後にアドレスを表示</string>
+    <string name="action_start">起動</string>
+    <string name="action_stop">停止</string>
+    <string name="action_open">開く</string>
+    <string name="action_save">保存</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_close">閉じる</string>
+    <string name="action_grant">許可</string>
+    <string name="action_run">実行</string>
+    <string name="action_send">送信</string>
+    <string name="action_clear">クリア</string>
+    <string name="action_reset_token">リセット</string>
+    <string name="action_copy_token">コピー</string>
+    <string name="action_create">作成</string>
+    <string name="action_delete">削除</string>
+    <string name="action_stop_task">中断</string>
+    <string name="action_edit">編集</string>
+    <string name="action_preview">プレビュー</string>
+    <string name="copied">コピーしました</string>
+    <string name="open_failed">利用できるブラウザがありません</string>
+
+    <string name="qr_title">QR コードでアクセス</string>
+    <string name="qr_desc">同じ LAN 内で QR コードを読み取って開く</string>
+    <string name="stats_clients">接続中</string>
+    <string name="stats_requests">リクエスト</string>
+    <string name="stats_uptime">稼働</string>
+
+    <string name="share_dir">共有フォルダ</string>
+    <string name="share_password">アクセスパスワード</string>
+    <string name="password_none">未設定</string>
+    <string name="password_set">有効</string>
+    <string name="share_port">ポート</string>
+    <string name="read_only">読み取り専用</string>
+    <string name="read_only_desc">ウェブからの書き込みと AI のファイル書き込みを禁止</string>
+
+    <string name="permission_title">ファイルアクセス権限が必要</string>
+    <string name="permission_desc">未許可の場合はアプリ専用ディレクトリのみ共有</string>
+    <string name="fallback_root">専用ディレクトリ（権限不足）</string>
+
+    <string name="dialog_root_title">共有フォルダ</string>
+    <string name="root_internal">内部ストレージ</string>
+    <string name="root_app">アプリディレクトリ</string>
+    <string name="root_custom">カスタムパス</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">ディレクトリにアクセスできません</string>
+
+    <string name="dialog_password_title">アクセスパスワード</string>
+    <string name="dialog_password_hint">空欄ならパスワードなし</string>
+    <string name="dialog_password_desc">設定後はアクセス時に認証が必要</string>
+    <string name="dialog_port_title">待ち受けポート</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">ポートは 1024–65535 の範囲で指定</string>
+
+    <!-- 终端 -->
+    <string name="terminal_hint">コマンドを入力</string>
+    <string name="terminal_notice">pty なし：対話型全画面プログラムは使用不可。コマンドは本アプリの権限で実行</string>
+    <string name="terminal_history">コマンド履歴</string>
+    <string name="terminal_font_up">文字サイズ +</string>
+    <string name="terminal_font_down">文字サイズ −</string>
+    <string name="terminal_complete">補完</string>
+    <string name="terminal_keys">拡張キー</string>
+    <string name="terminal_help">help で組み込みコマンドを表示</string>
+
+    <!-- 开发 -->
+    <string name="dev_runtimes">実行環境</string>
+    <string name="dev_runtimes_desc">インタプリタを検出。未検出時はパスを手動登録</string>
+    <string name="dev_probe">再検出</string>
+    <string name="dev_runner">コード簡易実行</string>
+    <string name="dev_runner_desc">js は内蔵エンジンを使用するためインストール不要</string>
+    <string name="dev_api">API デバッグ</string>
+    <string name="dev_api_desc">任意の http/https アドレスへリクエスト送信</string>
+    <string name="dev_projects">プロジェクト</string>
+    <string name="dev_projects_desc">静的サイト、Node、Python、内蔵 JS API</string>
+    <string name="dev_new_project">新規プロジェクト</string>
+    <string name="dev_project_name">プロジェクト名</string>
+    <string name="dev_no_runtime">未インストール</string>
+    <string name="dev_register_path">パスを登録</string>
+
+    <string name="dev_sites">サイト</string>
+    <string name="dev_sites_desc">テンプレートで作成、または zip をアップロード。パスは /s/名前/</string>
+    <string name="dev_new_site">新規サイト</string>
+    <string name="dev_upload_site">zip をアップロード</string>
+    <string name="dev_site_name">サイト名</string>
+    <string name="dev_site_template">テンプレート</string>
+    <string name="dev_site_ephemeral">一時サイト（2 時間後に削除）</string>
+    <string name="dev_site_preview">プレビュー</string>
+    <string name="dev_site_files">ファイル</string>
+    <string name="dev_site_expires">残り %1$s</string>
+    <string name="dev_site_permanent">常設</string>
+    <string name="dev_no_sites">サイトなし</string>
+
+    <!-- AI -->
+    <string name="ai_hint">指示を入力</string>
+    <string name="ai_need_key">API Key 未設定</string>
+    <string name="ai_need_key_desc">既定は DeepSeek。Key を入力すると利用可能</string>
+    <string name="ai_configure">モデル設定</string>
+    <string name="ai_provider">プロバイダー</string>
+    <string name="ai_base_url">エンドポイント</string>
+    <string name="ai_model">モデル</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_system_prompt">システムプロンプト</string>
+    <string name="ai_tools">ツール呼び出しを許可</string>
+    <string name="ai_clear_chat">クリア</string>
+    <string name="ai_thinking">処理中…</string>
+    <string name="ai_agent_mode">Agent モード</string>
+    <string name="ai_mode_builtin">内蔵 Agent</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">DeepSeek Harness を使う</string>
+    <string name="ai_confirm_toggle">ツール実行前に確認</string>
+    <string name="ai_dsh_url">DSH ゲートウェイアドレス</string>
+    <string name="ai_dsh_token">DSH トークン</string>
+    <string name="ai_confirm_title">実行確認</string>
+    <string name="ai_confirm_desc">このツールはデータ変更やコマンド実行を行います</string>
+    <string name="ai_confirm_allow">許可</string>
+    <string name="ai_confirm_deny">拒否</string>
+    <string name="ai_confirm_always">このセッション中は同種の操作を許可</string>
+    <string name="ai_ask_submit">送信</string>
+    <string name="ai_ask_custom">その他…</string>
+    <string name="ai_ask_title">確認が必要</string>
+    <string name="ai_tool_failed">ツールの実行に失敗</string>
+    <string name="ai_stopped">停止済み</string>
+
+    <!-- 设置 -->
+    <string name="settings_access">アクセスとセキュリティ</string>
+    <string name="settings_token">API トークン</string>
+    <string name="settings_token_desc">MCP とスクリプトから使用</string>
+    <string name="settings_mcp">MCP アドレス</string>
+    <string name="settings_mcp_desc">MCP クライアントに入力</string>
+    <string name="settings_ai">AI モデル</string>
+    <string name="settings_ai_desc">既定は DeepSeek。互換サービスに変更可能</string>
+    <string name="settings_appearance">外観</string>
+    <string name="settings_theme_color">テーマカラー</string>
+    <string name="settings_theme_mode">ダークモード</string>
+    <string name="settings_language">言語</string>
+    <string name="settings_docs">ドキュメント</string>
+    <string name="settings_docs_desc">オフライン説明</string>
+    <string name="settings_about">このアプリについて</string>
+    <string name="settings_version">バージョン %1$s · GPL-3.0</string>
+    <string name="settings_license">オープンソースライセンス</string>
+    <string name="docs_title">ドキュメント</string>
+    <string name="docs_missing">ドキュメントが見つかりません</string>
+    <string name="theme_mode_system">システムに従う</string>
+    <string name="theme_mode_light">ライト</string>
+    <string name="theme_mode_dark">ダーク</string>
+    <string name="accent_auto">システムに従う</string>
+    <string name="accent_mono">モノクロ</string>
+    <string name="accent_teal">ティール</string>
+    <string name="accent_blue">インディゴ</string>
+    <string name="accent_violet">バイオレット</string>
+    <string name="accent_green">パイングリーン</string>
+    <string name="accent_amber">アンバー</string>
+    <string name="accent_rose">ローズ</string>
+    <string name="language_system">システムに従う</string>
+
+    <string name="server_starting">起動中</string>
+    <string name="server_starting_hint">ファイル共有サイトと開発環境を準備中</string>
+
+    <string name="about_title">アプリについて</string>
+    <string name="about_body">PocketServe %1$s\nスマートフォン上のローカルネットワークサーバー\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">スマートフォンとアクセスする端末は同じ Wi-Fi に接続。開けない場合はルーターの AP 分離を確認。</string>
+
+    <string name="channel_server">サーバー状態</string>
+    <string name="channel_server_desc">バックグラウンド動作状態</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">起動中…</string>
+    <string name="notify_permission_denied">通知権限が未許可。サービスは引き続き動作します</string>
+    <string name="storage_permission_needed">ファイルアクセス権限が必要</string>
+    <string name="license_viewer_title">オープンソースライセンス</string>
+    <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
+    <string name="license_missing">ライセンスファイルが見つかりません</string>
+    <string name="opensource_title">オープンソースライセンス</string>
+    <string name="action_github">GitHub で開く</string>
+</resources>

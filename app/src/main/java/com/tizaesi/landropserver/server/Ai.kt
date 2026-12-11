@@ -57,6 +57,30 @@ object AiPresets {
             "https://ollama.com", "模型跑在电脑上，手机通过局域网访问"
         ),
         Provider(
+            "openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "deepseek/deepseek-chat",
+            "https://openrouter.ai/keys", "一个 Key 调多家模型"
+        ),
+        Provider(
+            "groq", "Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile",
+            "https://console.groq.com/keys", "速度极快，适合短任务"
+        ),
+        Provider(
+            "gemini", "Gemini（兼容层）", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.0-flash",
+            "https://aistudio.google.com/app/apikey", "走 Google 的 OpenAI 兼容端点"
+        ),
+        Provider(
+            "qwen", "通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus",
+            "https://dashscope.console.aliyun.com/apiKey", "阿里云百炼兼容模式"
+        ),
+        Provider(
+            "together", "Together", "https://api.together.xyz/v1", "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+            "https://api.together.ai/settings/api-keys", "开源模型托管"
+        ),
+        Provider(
+            "lmstudio", "LM Studio（本机）", "http://127.0.0.1:1234/v1", "local-model",
+            "https://lmstudio.ai", "电脑上跑的本地模型"
+        ),
+        Provider(
             "custom", "自定义", "", "",
             "", "任意 OpenAI 兼容服务，填 baseUrl 与模型名"
         )
@@ -136,9 +160,22 @@ class AiConfig(
     val temperature: Float,
     val maxTokens: Int,
     val toolsEnabled: Boolean,
-    val systemPrompt: String
+    val systemPrompt: String,
+    val agentMode: String = "builtin",
+    val dshUrl: String = "",
+    val dshToken: String = "",
+    val dshModel: String = "dsh",
+    val confirmTools: Boolean = true
 ) {
-    val configured: Boolean get() = apiKey.isNotBlank() && baseUrl.isNotBlank() && model.isNotBlank()
+    val isDsh: Boolean get() = agentMode == "dsh"
+
+    /** DSH 模式只需要网关地址；内置模式需要 Key。 */
+    val configured: Boolean
+        get() = if (isDsh) dshUrl.isNotBlank() else apiKey.isNotBlank() && baseUrl.isNotBlank() && model.isNotBlank()
+
+    val effectiveBaseUrl: String get() = if (isDsh) dshUrl else baseUrl
+    val effectiveModel: String get() = if (isDsh) dshModel.ifBlank { "dsh" } else model
+    val effectiveKey: String get() = if (isDsh) dshToken else apiKey
 
     fun toMap(): Map<String, Any?> = linkedMapOf(
         "provider" to provider,
@@ -148,7 +185,12 @@ class AiConfig(
         "maxTokens" to maxTokens,
         "toolsEnabled" to toolsEnabled,
         "systemPrompt" to systemPrompt,
-        "hasKey" to apiKey.isNotBlank(),
+        "hasKey" to (if (isDsh) dshToken.isNotBlank() else apiKey.isNotBlank()),
+        "agentMode" to agentMode,
+        "dshUrl" to dshUrl,
+        "dshHasToken" to dshToken.isNotBlank(),
+        "dshModel" to dshModel,
+        "confirmTools" to confirmTools,
         "configured" to configured,
         "providers" to AiPresets.providers.map { it.toMap() }
     )
@@ -162,7 +204,12 @@ class AiConfig(
             temperature = Prefs.aiTemperature,
             maxTokens = Prefs.aiMaxTokens,
             toolsEnabled = Prefs.aiTools,
-            systemPrompt = Prefs.aiSystemPrompt
+            systemPrompt = Prefs.aiSystemPrompt,
+            agentMode = Prefs.agentMode,
+            dshUrl = Prefs.dshUrl,
+            dshToken = Prefs.dshToken,
+            dshModel = Prefs.dshModel,
+            confirmTools = Prefs.confirmTools
         )
 
         fun save(data: Map<*, *>) {
@@ -178,6 +225,15 @@ class AiConfig(
             (data["maxTokens"] as? Number)?.let { Prefs.aiMaxTokens = it.toInt() }
             (data["toolsEnabled"] as? Boolean)?.let { Prefs.aiTools = it }
             data["systemPrompt"]?.toString()?.let { if (it.isNotBlank()) Prefs.aiSystemPrompt = it }
+            data["agentMode"]?.toString()?.takeIf { it == "builtin" || it == "dsh" }?.let { Prefs.agentMode = it }
+            data["dshUrl"]?.toString()?.takeIf { it.isNotBlank() }?.let { Prefs.dshUrl = it }
+            data["dshModel"]?.toString()?.takeIf { it.isNotBlank() }?.let { Prefs.dshModel = it }
+            if (data["clearDshToken"] == true || data["clearDshToken"]?.toString() == "true") {
+                Prefs.dshToken = ""
+            } else {
+                data["dshToken"]?.toString()?.takeIf { it.isNotBlank() }?.let { Prefs.dshToken = it }
+            }
+            (data["confirmTools"] as? Boolean)?.let { Prefs.confirmTools = it }
         }
     }
 }
@@ -222,7 +278,16 @@ object AiClient {
         cancelled = false
         val config = AiConfig.load()
         if (!config.configured) {
-            onEvent(mapOf("type" to "error", "message" to "尚未配置 API Key，请在「AI → 设置」里填写"))
+            onEvent(
+                mapOf(
+                    "type" to "error",
+                    "message" to if (config.isDsh) {
+                        "尚未填写 DSH 网关地址，请在「AI → 模型设置」里配置"
+                    } else {
+                        "尚未配置 API Key，请在「AI → 模型设置」里填写"
+                    }
+                )
+            )
             return
         }
         val messages = JSONArray()
@@ -237,7 +302,7 @@ object AiClient {
                 messages.put(JSONObject().put("role", role).put("content", content))
             }
         }
-        val toolsJson = if (toolsEnabled && config.toolsEnabled) {
+        val toolsJson = if (!config.isDsh && toolsEnabled && config.toolsEnabled) {
             JSONArray().also { arr -> AgentTools.schemas().forEach { arr.put(JSONObject(it as Map<*, *>)) } }
         } else null
 
@@ -304,7 +369,23 @@ object AiClient {
                 val argsMap = parseArgs(call.arguments.toString())
                 onEvent(mapOf("type" to "tool_start", "name" to call.name, "args" to argsMap))
                 val result = try {
-                    AgentTools.execute(call.name, argsMap)
+                    if (AgentTools.needsConfirmation(call.name, argsMap) && !AgentTools.isSessionAllowed(call.name)) {
+                        val confirm = AgentTools.confirmHandler
+                        if (confirm == null) {
+                            // 没有界面（HTTP/MCP 通道）时按允许处理，避免整条链路卡死
+                            AgentTools.execute(call.name, argsMap)
+                        } else {
+                            val decision = confirm(call.name, argsMap)
+                            if (decision.first) {
+                                if (decision.second) AgentTools.allowForSession(call.name)
+                                AgentTools.execute(call.name, argsMap)
+                            } else {
+                                mapOf("ok" to false, "error" to "用户拒绝执行该操作", "denied" to true)
+                            }
+                        }
+                    } else {
+                        AgentTools.execute(call.name, argsMap)
+                    }
                 } catch (e: Exception) {
                     mapOf("ok" to false, "error" to (e.message ?: e.javaClass.simpleName))
                 }
@@ -339,7 +420,7 @@ object AiClient {
         }
         messages.put(JSONObject().put("role", "user").put("content", prompt))
         val body = JSONObject()
-            .put("model", config.model)
+            .put("model", config.effectiveModel)
             .put("messages", messages)
             .put("temperature", config.temperature.toDouble())
             .put("max_tokens", config.maxTokens)
@@ -360,7 +441,7 @@ object AiClient {
         onDelta: (kind: String, name: String?, index: Int, text: String) -> Unit
     ): String {
         val body = JSONObject()
-            .put("model", config.model)
+            .put("model", config.effectiveModel)
             .put("messages", messages)
             .put("stream", true)
             .put("temperature", config.temperature.toDouble())
@@ -369,7 +450,7 @@ object AiClient {
             body.put("tools", tools)
             body.put("tool_choice", "auto")
         }
-        val url = URL(config.baseUrl.trimEnd('/') + "/chat/completions")
+        val url = URL(config.effectiveBaseUrl.trimEnd('/') + "/chat/completions")
         val connection = url.openConnection() as HttpURLConnection
         activeConnection = connection
         var finish = ""
@@ -380,7 +461,9 @@ object AiClient {
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
             connection.setRequestProperty("Accept", "text/event-stream")
-            connection.setRequestProperty("Authorization", "Bearer ${config.apiKey}")
+            if (config.effectiveKey.isNotBlank()) {
+                connection.setRequestProperty("Authorization", "Bearer ${config.effectiveKey}")
+            }
             connection.outputStream.use { it.write(body.toString().toByteArray(StandardCharsets.UTF_8)) }
             val code = connection.responseCode
             if (code !in 200..299) {
@@ -472,7 +555,9 @@ object AiClient {
             connection.readTimeout = 120_000
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-            connection.setRequestProperty("Authorization", "Bearer ${config.apiKey}")
+            if (config.effectiveKey.isNotBlank()) {
+                connection.setRequestProperty("Authorization", "Bearer ${config.effectiveKey}")
+            }
             extraHeaders?.forEach { (k, v) -> connection.setRequestProperty(k, v) }
             connection.outputStream.use { it.write(body.toByteArray(StandardCharsets.UTF_8)) }
             val code = connection.responseCode
@@ -497,7 +582,9 @@ object AiClient {
             val connection = url.openConnection() as HttpURLConnection
             connection.connectTimeout = 10_000
             connection.readTimeout = 20_000
-            connection.setRequestProperty("Authorization", "Bearer ${config.apiKey}")
+            if (config.effectiveKey.isNotBlank()) {
+                connection.setRequestProperty("Authorization", "Bearer ${config.effectiveKey}")
+            }
             val code = connection.responseCode
             val text = (if (code in 200..299) connection.inputStream else null)
                 ?.bufferedReader()?.use { it.readText() }.orEmpty()

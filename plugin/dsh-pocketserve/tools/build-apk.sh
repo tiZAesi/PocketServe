@@ -87,7 +87,7 @@ fi
 
 step "0/5 检查仓库"
 [ -e "$REPO_ROOT/settings.gradle.kts" ] || die "找不到 $REPO_ROOT/settings.gradle.kts" \
-  "在 LanDrop 仓库里运行本脚本；或把脚本复制到 plugin/dsh-landrop/tools/ 下"
+  "在 LanDrop 仓库里运行本脚本；或把脚本复制到 plugin/dsh-pocketserve/tools/ 下"
 [ -e "$REPO_ROOT/app/build.gradle.kts" ] || die "找不到 app/build.gradle.kts" "确认当前目录是 LanDrop 源码仓库"
 ok "仓库：$REPO_ROOT"
 

@@ -1,24 +1,27 @@
 {
-  "name": "@tizaesi/dsh-landrop",
-  "version": "0.1.0",
+  "name": "@tizaesi/dsh-pocketserve",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "LanDrop Server for DeepSeek Harness: MCP connection, prompt context, a LanDrop skill, a stdio bridge, and an Android build toolchain.",
+  "description": "PocketServe (formerly LanDrop Server) for DeepSeek Harness: MCP connection, prompt context, a PocketServe skill, a stdio bridge, an Android build toolchain, and a Web UI client that adds a mobile layout and follows PocketServe's theme.",
   "license": "GPL-3.0-or-later",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./bridge": "./mcp-stdio-bridge.mjs",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
     "skills",
     "mcp-stdio-bridge.mjs",
     "tools",
+    "docs",
     "README.md"
   ],
   "engines": {
@@ -27,6 +30,10 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
     }
   }
 }

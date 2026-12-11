@@ -1,20 +1,25 @@
 /**
- * LanDrop Server 的 DSH 宿主插件。
+ * PocketServe（原 LanDrop Server）的 DSH 宿主插件。
  *
- * 做两件事，都只使用本机 DSH 真实存在的扩展点（见 references/practices.md、
- * references/host-plugin.md，以及 dsh-system-prompt / dsh-skill 的 README）：
+ * 做三件事，都只使用本机 DSH 真实存在的扩展点（见 references/practices.md、
+ * references/host-plugin.md，以及 dsh-system-prompt / dsh-skill / dsh-host-webserver 的 README）：
  *
  * 1. `ctx.systemPrompt.section()`：向系统提示注入一段固定文本，让任意会话一开始
- *    就知道这台设备上有 LanDrop Server、工具怎么调、MCP 不通时怎么降级。
+ *    就知道这台设备上有 PocketServe、工具怎么调、MCP 不通时怎么降级。
  *    section 的注册由 `ctx.effect()` 持有，插件卸载时自动撤销。
  * 2. `ctx.inject(['skills'], ...)` + `ctx.skills.register()`：把 skills/landrop/SKILL.md
  *    注册成内存 skill（runtime provider）。registry 缺失时（极简 preset）只是没有
  *    skill，提示注入照常工作。
+ * 3. `ctx.inject(['webServer'], ...)` + `ctx.webServer.register()`：注册一个同源只读
+ *    路由 `/dsh-pocketserve/theme`，替浏览器转发 `GET /api/theme`（见 docs/web-ui.md）。
+ *    浏览器直连 127.0.0.1:8080 会被跨源策略挡住，而 `POCKETSERVE_URL` /
+ *    `POCKETSERVE_TOKEN` 这类环境变量只有 Host 读得到，所以代理放在这一侧。
+ *    没有 webserver 的 composition（例如桌面端）不注册任何东西，客户端会自动降级。
  *
  * 这里不注册自定义工具：工具由 `@deepseek-ai/dsh-mcp-client` 以
  * `mcp__landrop__*` 形式提供，另起一套会造成同名重复与两套参数。
  *
- * @module @tizaesi/dsh-landrop
+ * @module @tizaesi/dsh-pocketserve
  */
 
 import { readFileSync } from 'node:fs'
@@ -39,6 +44,50 @@ const SECTION_ORDER = 3200
 const SKILL_ROOT = new URL('./skills/landrop/', import.meta.url)
 const SKILL_FILE = new URL('SKILL.md', SKILL_ROOT)
 const TOOLS_FILE = new URL('references/tools.md', SKILL_ROOT)
+
+/** 主题代理路由（同源、只读；client.js 轮询它，见 docs/web-ui.md）。 */
+const THEME_PROXY_PATH = '/dsh-pocketserve/theme'
+
+/** PocketServe 默认地址。可用环境变量覆盖，端口在 App 设置里也能改。 */
+const DEFAULT_POCKETSERVE_URL = 'http://127.0.0.1:8080'
+
+/** 代理请求的超时：App 没起来时快速失败，不让页面轮询堆积。 */
+const THEME_TIMEOUT_MS = 4000
+
+/** 统一 JSON 响应（不缓存，浏览器每次轮询都拿到新值）。 */
+function jsonResponse(payload, status) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'content-type': 'application/json; charset=utf-8',
+      'cache-control': 'no-store',
+    },
+  })
+}
+
+/**
+ * 代浏览器读取 PocketServe 的 `GET /api/theme`。
+ * 失败返回 502 + `{ error }`：客户端按失败处理并静默降级，不弹窗。
+ * @returns {Promise<Response>} 原样透传的调色板，或一条错误说明。
+ */
+async function readPocketServeTheme() {
+  const base = process.env.POCKETSERVE_URL ?? process.env.LANDROP_URL ?? DEFAULT_POCKETSERVE_URL
+  const token = process.env.POCKETSERVE_TOKEN ?? process.env.LANDROP_TOKEN ?? ''
+  let url
+  try {
+    url = new URL('/api/theme', base)
+  } catch {
+    return jsonResponse({ error: `POCKETSERVE_URL 不是合法地址：${base}` }, 502)
+  }
+  try {
+    const headers = token === '' ? undefined : { 'X-LanDrop-Token': token }
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(THEME_TIMEOUT_MS) })
+    if (!response.ok) return jsonResponse({ error: `pocketserve HTTP ${response.status}` }, 502)
+    return jsonResponse(await response.json(), 200)
+  } catch (error) {
+    return jsonResponse({ error: `pocketserve unreachable: ${error?.message ?? error}` }, 502)
+  }
+}
 
 const PROMPT = `这台 Android 设备上运行着 LanDrop Server（局域网文件站 + 内置终端 / 运行环境 / 项目 / 接口调试 / 内置 AI）。默认地址 http://127.0.0.1:8080，端口可在 App 设置里改；鉴权用请求头 X-LanDrop-Token（App 设置 → API 令牌，或环境变量 LANDROP_TOKEN）。令牌只出现在命令里，绝不写进回复、提交或日志。
 
@@ -79,7 +128,7 @@ function readSkillBody(logger) {
 }
 
 /**
- * 注册系统提示段落与 landrop skill。
+ * 注册系统提示段落、landrop skill 与 Web UI 主题代理路由。
  * @param {import('@deepseek-ai/cordis').Context} ctx 已注入 systemPrompt 的插件上下文。
  */
 export function apply(ctx) {
@@ -100,13 +149,27 @@ export function apply(ctx) {
       scope.skills.register({
         name: 'landrop',
         description:
-          '与这台 Android 手机上的 LanDrop Server 协作：文件站、内置终端、运行环境、项目、MCP 工具，以及在手机上构建 APK。',
+          '与这台 Android 手机上的 PocketServe（原 LanDrop Server）协作：文件站、内置终端、运行环境、项目、MCP 工具，以及在手机上构建 APK。',
         whenToUse:
-          '任务涉及 LanDrop / 手机文件站 / 手机服务器 / 在手机上跑命令或构建 APK，或需要操作 LanDrop App 界面时。',
+          '任务涉及 PocketServe / LanDrop / 手机文件站 / 手机服务器 / 在手机上跑命令或构建 APK，或需要操作 App 界面时。',
         content,
-        source: 'plugin:@tizaesi/dsh-landrop',
+        source: 'plugin:@tizaesi/dsh-pocketserve',
         invocation: { modelInvocable: true, userInvocable: true },
       }),
+    )
+  })
+
+  // Web UI 主题代理：client.js 优先轮询这个同源地址（浏览器无法跨源读 App，
+  // 环境变量也只有这一侧能读）。没有 webserver 的 composition 不会注册，客户端自行降级。
+  ctx.inject(['webServer'], (webCtx) => {
+    webCtx.effect(
+      () =>
+        webCtx.webServer.register({
+          kind: 'exact',
+          path: THEME_PROXY_PATH,
+          resource: () => readPocketServeTheme(),
+        }),
+      'landrop: PocketServe 主题代理',
     )
   })
 }

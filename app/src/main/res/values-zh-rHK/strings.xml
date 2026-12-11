@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">區域網絡伺服器</string>
+
+    <!-- 底欄 -->
+    <string name="nav_server">服務</string>
+    <string name="nav_terminal">終端機</string>
+    <string name="nav_dev">開發</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_settings">設定</string>
+
+    <!-- 服務頁 -->
+    <string name="status_running">運行中</string>
+    <string name="status_stopped">已停止</string>
+    <string name="status_running_desc">區域網絡內可透過下方地址訪問</string>
+    <string name="status_stopped_desc">檔案站、終端機、介面調試與 AI</string>
+    <string name="status_starting">啟動中…</string>
+    <string name="url_placeholder">啟動後顯示地址</string>
+    <string name="action_start">啟動</string>
+    <string name="action_stop">停止</string>
+    <string name="action_open">打開</string>
+    <string name="action_save">儲存</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_close">關閉</string>
+    <string name="action_grant">授權</string>
+    <string name="action_run">運行</string>
+    <string name="action_send">發送</string>
+    <string name="action_clear">清空</string>
+    <string name="action_reset_token">重設</string>
+    <string name="action_copy_token">複製</string>
+    <string name="action_create">建立</string>
+    <string name="action_delete">刪除</string>
+    <string name="action_stop_task">中止</string>
+    <string name="action_edit">編輯</string>
+    <string name="action_preview">預覽</string>
+    <string name="copied">已複製</string>
+    <string name="open_failed">冇可用嘅瀏覽器</string>
+
+    <string name="qr_title">掃碼訪問</string>
+    <string name="qr_desc">同一區域網絡掃碼打開</string>
+    <string name="stats_clients">線上</string>
+    <string name="stats_requests">請求</string>
+    <string name="stats_uptime">運行</string>
+
+    <string name="share_dir">共享資料夾</string>
+    <string name="share_password">訪問密碼</string>
+    <string name="password_none">未設定</string>
+    <string name="password_set">已啟用</string>
+    <string name="share_port">端口</string>
+    <string name="read_only">只讀模式</string>
+    <string name="read_only_desc">禁止網頁寫入與 AI 寫入檔案</string>
+
+    <string name="permission_title">需要檔案訪問權限</string>
+    <string name="permission_desc">未授權時只共享應用私有目錄</string>
+    <string name="fallback_root">私有目錄（權限不足）</string>
+
+    <string name="dialog_root_title">共享資料夾</string>
+    <string name="root_internal">內部儲存</string>
+    <string name="root_app">應用目錄</string>
+    <string name="root_custom">自訂路徑</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">目錄無法訪問</string>
+
+    <string name="dialog_password_title">訪問密碼</string>
+    <string name="dialog_password_hint">留空即不設密碼</string>
+    <string name="dialog_password_desc">設定後訪問需驗證</string>
+    <string name="dialog_port_title">監聽端口</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">端口需在 1024–65535</string>
+
+    <!-- 終端機 -->
+    <string name="terminal_hint">輸入指令</string>
+    <string name="terminal_notice">冇 pty：互動式全螢幕程式不可用；指令以本應用身分運行</string>
+    <string name="terminal_history">歷史指令</string>
+    <string name="terminal_font_up">字級 +</string>
+    <string name="terminal_font_down">字級 −</string>
+    <string name="terminal_complete">補全</string>
+    <string name="terminal_keys">擴展鍵</string>
+    <string name="terminal_help">輸入 help 查看內置指令</string>
+
+    <!-- 開發 -->
+    <string name="dev_runtimes">運行環境</string>
+    <string name="dev_runtimes_desc">探測解釋器，缺少可手動登記路徑</string>
+    <string name="dev_probe">重新探測</string>
+    <string name="dev_runner">代碼速測</string>
+    <string name="dev_runner_desc">js 使用內置引擎，毋須安裝</string>
+    <string name="dev_api">介面調試</string>
+    <string name="dev_api_desc">向任意 http/https 地址發送請求</string>
+    <string name="dev_projects">項目</string>
+    <string name="dev_projects_desc">靜態網站、Node、Python、內置 JS 介面</string>
+    <string name="dev_new_project">新建項目</string>
+    <string name="dev_project_name">項目名稱</string>
+    <string name="dev_no_runtime">未安裝</string>
+    <string name="dev_register_path">登記路徑</string>
+
+    <string name="dev_sites">網站</string>
+    <string name="dev_sites_desc">用範本建站或上傳 zip，路徑 /s/名稱/</string>
+    <string name="dev_new_site">新建網站</string>
+    <string name="dev_upload_site">上傳 zip</string>
+    <string name="dev_site_name">網站名稱</string>
+    <string name="dev_site_template">範本</string>
+    <string name="dev_site_ephemeral">臨時網站（2 小時後清理）</string>
+    <string name="dev_site_preview">預覽</string>
+    <string name="dev_site_files">檔案</string>
+    <string name="dev_site_expires">剩餘 %1$s</string>
+    <string name="dev_site_permanent">長期</string>
+    <string name="dev_no_sites">暫無網站</string>
+
+    <!-- AI -->
+    <string name="ai_hint">輸入指令</string>
+    <string name="ai_need_key">未設定 API Key</string>
+    <string name="ai_need_key_desc">預設 DeepSeek，填入 Key 即可使用</string>
+    <string name="ai_configure">模型設定</string>
+    <string name="ai_provider">服務商</string>
+    <string name="ai_base_url">介面地址</string>
+    <string name="ai_model">模型</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_system_prompt">系統提示詞</string>
+    <string name="ai_tools">允許調用工具</string>
+    <string name="ai_clear_chat">清空</string>
+    <string name="ai_thinking">處理中…</string>
+    <string name="ai_agent_mode">Agent 模式</string>
+    <string name="ai_mode_builtin">內置 Agent</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">使用 DeepSeek Harness</string>
+    <string name="ai_confirm_toggle">工具執行前確認</string>
+    <string name="ai_dsh_url">DSH 閘道地址</string>
+    <string name="ai_dsh_token">DSH 令牌</string>
+    <string name="ai_confirm_title">確認執行</string>
+    <string name="ai_confirm_desc">該工具會修改資料或運行指令</string>
+    <string name="ai_confirm_allow">允許</string>
+    <string name="ai_confirm_deny">拒絕</string>
+    <string name="ai_confirm_always">本次對話內允許同類操作</string>
+    <string name="ai_ask_submit">提交</string>
+    <string name="ai_ask_custom">其他…</string>
+    <string name="ai_ask_title">需要你確認</string>
+    <string name="ai_tool_failed">工具運行失敗</string>
+    <string name="ai_stopped">已停止</string>
+
+    <!-- 設定 -->
+    <string name="settings_access">訪問與安全</string>
+    <string name="settings_token">API 令牌</string>
+    <string name="settings_token_desc">供 MCP 與腳本調用</string>
+    <string name="settings_mcp">MCP 地址</string>
+    <string name="settings_mcp_desc">填入 MCP 客戶端</string>
+    <string name="settings_ai">AI 模型</string>
+    <string name="settings_ai_desc">預設 DeepSeek，可換任意兼容服務</string>
+    <string name="settings_appearance">外觀</string>
+    <string name="settings_theme_color">主題色</string>
+    <string name="settings_theme_mode">深色模式</string>
+    <string name="settings_language">語言</string>
+    <string name="settings_docs">使用文檔</string>
+    <string name="settings_docs_desc">離線說明</string>
+    <string name="settings_about">關於</string>
+    <string name="settings_version">版本 %1$s · GPL-3.0</string>
+    <string name="settings_license">開源授權</string>
+    <string name="docs_title">使用文檔</string>
+    <string name="docs_missing">文檔缺失</string>
+    <string name="theme_mode_system">跟隨系統</string>
+    <string name="theme_mode_light">淺色</string>
+    <string name="theme_mode_dark">深色</string>
+    <string name="accent_auto">跟隨系統</string>
+    <string name="accent_mono">黑白</string>
+    <string name="accent_teal">青綠</string>
+    <string name="accent_blue">靛藍</string>
+    <string name="accent_violet">紫羅蘭</string>
+    <string name="accent_green">松綠</string>
+    <string name="accent_amber">琥珀</string>
+    <string name="accent_rose">玫瑰</string>
+    <string name="language_system">跟隨系統</string>
+
+    <string name="server_starting">正在啟動</string>
+    <string name="server_starting_hint">準備檔案站與開發環境</string>
+
+    <string name="about_title">關於</string>
+    <string name="about_body">PocketServe %1$s\n手機上的區域網絡伺服器\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">手機同訪問裝置要喺同一 Wi-Fi；打唔開就檢查路由器 AP 隔離。</string>
+
+    <string name="channel_server">伺服器狀態</string>
+    <string name="channel_server_desc">後台運行狀態</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">正在啟動…</string>
+    <string name="notify_permission_denied">未授予通知權限，服務仍會運行</string>
+    <string name="storage_permission_needed">需要檔案訪問權限</string>
+    <string name="license_viewer_title">開源授權</string>
+    <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
+    <string name="license_missing">許可證檔案缺失</string>
+    <string name="opensource_title">開源授權</string>
+    <string name="action_github">在 GitHub 打開</string>
+</resources>

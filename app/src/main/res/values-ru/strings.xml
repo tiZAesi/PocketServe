@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">Сервер в локальной сети</string>
+
+    <!-- Нижняя панель -->
+    <string name="nav_server">Сервис</string>
+    <string name="nav_terminal">Терминал</string>
+    <string name="nav_dev">Разработка</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_settings">Настройки</string>
+
+    <!-- Страница сервиса -->
+    <string name="status_running">Работает</string>
+    <string name="status_stopped">Остановлен</string>
+    <string name="status_running_desc">Доступ в локальной сети по адресу ниже</string>
+    <string name="status_stopped_desc">Файловый сайт, терминал, тест API и AI</string>
+    <string name="status_starting">Запуск…</string>
+    <string name="url_placeholder">Адрес появится после запуска</string>
+    <string name="action_start">Запустить</string>
+    <string name="action_stop">Остановить</string>
+    <string name="action_open">Открыть</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_grant">Разрешить</string>
+    <string name="action_run">Выполнить</string>
+    <string name="action_send">Отправить</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_reset_token">Сбросить</string>
+    <string name="action_copy_token">Копировать</string>
+    <string name="action_create">Создать</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_stop_task">Прервать</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_preview">Просмотр</string>
+    <string name="copied">Скопировано</string>
+    <string name="open_failed">Нет доступного браузера</string>
+
+    <string name="qr_title">Вход по QR-коду</string>
+    <string name="qr_desc">Откройте по QR-коду в той же сети</string>
+    <string name="stats_clients">Онлайн</string>
+    <string name="stats_requests">Запросы</string>
+    <string name="stats_uptime">Время работы</string>
+
+    <string name="share_dir">Общая папка</string>
+    <string name="share_password">Пароль доступа</string>
+    <string name="password_none">Не задан</string>
+    <string name="password_set">Включён</string>
+    <string name="share_port">Порт</string>
+    <string name="read_only">Только чтение</string>
+    <string name="read_only_desc">Запрет записи из веб-страниц и AI</string>
+
+    <string name="permission_title">Нужен доступ к файлам</string>
+    <string name="permission_desc">Без разрешения общая только приватная папка приложения</string>
+    <string name="fallback_root">Приватная папка (нет доступа)</string>
+
+    <string name="dialog_root_title">Общая папка</string>
+    <string name="root_internal">Внутренняя память</string>
+    <string name="root_app">Папка приложения</string>
+    <string name="root_custom">Свой путь</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">Папка недоступна</string>
+
+    <string name="dialog_password_title">Пароль доступа</string>
+    <string name="dialog_password_hint">Пустое поле — без пароля</string>
+    <string name="dialog_password_desc">После установки доступ требует проверки</string>
+    <string name="dialog_port_title">Порт прослушивания</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">Порт должен быть в диапазоне 1024–65535</string>
+
+    <!-- Терминал -->
+    <string name="terminal_hint">Введите команду</string>
+    <string name="terminal_notice">Без pty: полноэкранные интерактивные программы недоступны; команды выполняются от имени приложения</string>
+    <string name="terminal_history">История команд</string>
+    <string name="terminal_font_up">Шрифт +</string>
+    <string name="terminal_font_down">Шрифт −</string>
+    <string name="terminal_complete">Дополнить</string>
+    <string name="terminal_keys">Доп. клавиши</string>
+    <string name="terminal_help">Введите help для списка встроенных команд</string>
+
+    <!-- Разработка -->
+    <string name="dev_runtimes">Среды выполнения</string>
+    <string name="dev_runtimes_desc">Поиск интерпретаторов; путь можно указать вручную</string>
+    <string name="dev_probe">Искать снова</string>
+    <string name="dev_runner">Быстрый запуск</string>
+    <string name="dev_runner_desc">js использует встроенный движок, установка не нужна</string>
+    <string name="dev_api">Тест API</string>
+    <string name="dev_api_desc">Запросы на любой адрес http/https</string>
+    <string name="dev_projects">Проекты</string>
+    <string name="dev_projects_desc">Статические сайты, Node, Python, встроенные JS API</string>
+    <string name="dev_new_project">Новый проект</string>
+    <string name="dev_project_name">Имя проекта</string>
+    <string name="dev_no_runtime">Не установлено</string>
+    <string name="dev_register_path">Указать путь</string>
+
+    <string name="dev_sites">Сайты</string>
+    <string name="dev_sites_desc">Сайт по шаблону или загрузка zip; путь /s/имя/</string>
+    <string name="dev_new_site">Новый сайт</string>
+    <string name="dev_upload_site">Загрузить zip</string>
+    <string name="dev_site_name">Имя сайта</string>
+    <string name="dev_site_template">Шаблон</string>
+    <string name="dev_site_ephemeral">Временный сайт (очистка через 2 ч)</string>
+    <string name="dev_site_preview">Просмотр</string>
+    <string name="dev_site_files">Файлы</string>
+    <string name="dev_site_expires">Осталось: %1$s</string>
+    <string name="dev_site_permanent">Постоянный</string>
+    <string name="dev_no_sites">Сайтов пока нет</string>
+
+    <!-- AI -->
+    <string name="ai_hint">Введите запрос</string>
+    <string name="ai_need_key">API Key не задан</string>
+    <string name="ai_need_key_desc">По умолчанию DeepSeek; добавьте ключ для работы</string>
+    <string name="ai_configure">Настройки модели</string>
+    <string name="ai_provider">Провайдер</string>
+    <string name="ai_base_url">Адрес API</string>
+    <string name="ai_model">Модель</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_system_prompt">Системная подсказка</string>
+    <string name="ai_tools">Разрешить вызов инструментов</string>
+    <string name="ai_clear_chat">Очистить</string>
+    <string name="ai_thinking">Обработка…</string>
+    <string name="ai_agent_mode">Режим агента</string>
+    <string name="ai_mode_builtin">Встроенный агент</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">Использовать DeepSeek Harness</string>
+    <string name="ai_confirm_toggle">Подтверждать запуск инструментов</string>
+    <string name="ai_dsh_url">Адрес шлюза DSH</string>
+    <string name="ai_dsh_token">Токен DSH</string>
+    <string name="ai_confirm_title">Подтверждение</string>
+    <string name="ai_confirm_desc">Инструмент изменит данные или выполнит команду</string>
+    <string name="ai_confirm_allow">Разрешить</string>
+    <string name="ai_confirm_deny">Запретить</string>
+    <string name="ai_confirm_always">Разрешать такие действия в этом сеансе</string>
+    <string name="ai_ask_submit">Отправить</string>
+    <string name="ai_ask_custom">Другое…</string>
+    <string name="ai_ask_title">Требуется подтверждение</string>
+    <string name="ai_tool_failed">Ошибка инструмента</string>
+    <string name="ai_stopped">Остановлено</string>
+
+    <!-- Настройки -->
+    <string name="settings_access">Доступ и безопасность</string>
+    <string name="settings_token">Токен API</string>
+    <string name="settings_token_desc">Для MCP и скриптов</string>
+    <string name="settings_mcp">Адрес MCP</string>
+    <string name="settings_mcp_desc">Вставьте в MCP-клиент</string>
+    <string name="settings_ai">Модель AI</string>
+    <string name="settings_ai_desc">По умолчанию DeepSeek; подойдёт любой совместимый сервис</string>
+    <string name="settings_appearance">Оформление</string>
+    <string name="settings_theme_color">Цвет темы</string>
+    <string name="settings_theme_mode">Тёмная тема</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_docs">Документация</string>
+    <string name="settings_docs_desc">Справка офлайн</string>
+    <string name="settings_about">О приложении</string>
+    <string name="settings_version">Версия %1$s · GPL-3.0</string>
+    <string name="settings_license">Лицензии</string>
+    <string name="docs_title">Документация</string>
+    <string name="docs_missing">Документация отсутствует</string>
+    <string name="theme_mode_system">Как в системе</string>
+    <string name="theme_mode_light">Светлая</string>
+    <string name="theme_mode_dark">Тёмная</string>
+    <string name="accent_auto">Как в системе</string>
+    <string name="accent_mono">Чёрно-белая</string>
+    <string name="accent_teal">Бирюзовая</string>
+    <string name="accent_blue">Индиго</string>
+    <string name="accent_violet">Фиолетовая</string>
+    <string name="accent_green">Хвойная</string>
+    <string name="accent_amber">Янтарная</string>
+    <string name="accent_rose">Розовая</string>
+    <string name="language_system">Как в системе</string>
+
+    <string name="server_starting">Запуск</string>
+    <string name="server_starting_hint">Подготовка файлового сайта и среды разработки</string>
+
+    <string name="about_title">О приложении</string>
+    <string name="about_body">PocketServe %1$s\nСервер в локальной сети на телефоне\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">Телефон и устройство доступа должны быть в одной сети Wi-Fi; если страница не открывается, проверьте изоляцию точек доступа на роутере.</string>
+
+    <string name="channel_server">Состояние сервера</string>
+    <string name="channel_server_desc">Работа в фоне</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">Запуск…</string>
+    <string name="notify_permission_denied">Разрешение на уведомления не выдано, сервис продолжит работу</string>
+    <string name="storage_permission_needed">Нужен доступ к файлам</string>
+    <string name="license_viewer_title">Лицензии</string>
+    <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
+    <string name="license_missing">Файл лицензии отсутствует</string>
+    <string name="opensource_title">Лицензии</string>
+    <string name="action_github">Открыть на GitHub</string>
+</resources>

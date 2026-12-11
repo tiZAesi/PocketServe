@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "PocketServe phone server (with Web UI support)",
+    "description": "Connects the phone's PocketServe (formerly LanDrop Server) to DSH so its file station, built-in terminal, runtimes, projects, and AI tools become callable tools. Also ships a Web UI client: a responsive layout on phones (narrow screens collapse the sidebar, the chat fills the width, the composer stays at the bottom) and a theme that follows PocketServe's accent color and light/dark mode."
+  }
+}

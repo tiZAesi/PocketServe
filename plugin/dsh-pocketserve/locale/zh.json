@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "PocketServe 手机服务器（含 Web UI 适配）",
+    "description": "把手机上的 PocketServe（原 LanDrop Server）接入 DSH：文件站、内置终端、运行环境、项目与 AI 变成可调用工具。另含 Web UI 客户端：手机上用响应式布局（窄屏收起侧栏、聊天占满、输入区贴底），并让主题色跟随 PocketServe 的调色板。"
+  }
+}

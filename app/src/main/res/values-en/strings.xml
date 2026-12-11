@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PocketServe</string>
+    <string name="app_subtitle">LAN server</string>
+
+    <!-- Bottom bar -->
+    <string name="nav_server">Service</string>
+    <string name="nav_terminal">Terminal</string>
+    <string name="nav_dev">Develop</string>
+    <string name="nav_ai">AI</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Service page -->
+    <string name="status_running">Running</string>
+    <string name="status_stopped">Stopped</string>
+    <string name="status_running_desc">Reachable on the LAN at the address below</string>
+    <string name="status_stopped_desc">File site, Terminal, API tester and AI</string>
+    <string name="status_starting">Starting…</string>
+    <string name="url_placeholder">Address appears after start</string>
+    <string name="action_start">Start</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_open">Open</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_grant">Grant</string>
+    <string name="action_run">Run</string>
+    <string name="action_send">Send</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_reset_token">Reset</string>
+    <string name="action_copy_token">Copy</string>
+    <string name="action_create">Create</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_stop_task">Interrupt</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_preview">Preview</string>
+    <string name="copied">Copied</string>
+    <string name="open_failed">No browser available</string>
+
+    <string name="qr_title">Scan to open</string>
+    <string name="qr_desc">Scan on the same LAN to open</string>
+    <string name="stats_clients">Online</string>
+    <string name="stats_requests">Requests</string>
+    <string name="stats_uptime">Uptime</string>
+
+    <string name="share_dir">Shared folder</string>
+    <string name="share_password">Access password</string>
+    <string name="password_none">Not set</string>
+    <string name="password_set">Enabled</string>
+    <string name="share_port">Port</string>
+    <string name="read_only">Read-only</string>
+    <string name="read_only_desc">Blocks web and AI file writes</string>
+
+    <string name="permission_title">File access permission needed</string>
+    <string name="permission_desc">Without it, only the app private folder is shared</string>
+    <string name="fallback_root">Private folder (no permission)</string>
+
+    <string name="dialog_root_title">Shared folder</string>
+    <string name="root_internal">Internal storage</string>
+    <string name="root_app">App folder</string>
+    <string name="root_custom">Custom path</string>
+    <string name="root_custom_hint">/storage/emulated/0/Download</string>
+    <string name="root_invalid">Folder not accessible</string>
+
+    <string name="dialog_password_title">Access password</string>
+    <string name="dialog_password_hint">Leave empty for no password</string>
+    <string name="dialog_password_desc">Access requires verification once set</string>
+    <string name="dialog_port_title">Listen port</string>
+    <string name="dialog_port_hint">1024–65535</string>
+    <string name="port_invalid">Port must be 1024–65535</string>
+
+    <!-- Terminal -->
+    <string name="terminal_hint">Enter a command</string>
+    <string name="terminal_notice">No pty: full-screen interactive programs unavailable; commands run as this app</string>
+    <string name="terminal_history">Command history</string>
+    <string name="terminal_font_up">Font +</string>
+    <string name="terminal_font_down">Font −</string>
+    <string name="terminal_complete">Complete</string>
+    <string name="terminal_keys">Extra keys</string>
+    <string name="terminal_help">Type help for built-in commands</string>
+
+    <!-- Develop -->
+    <string name="dev_runtimes">Runtimes</string>
+    <string name="dev_runtimes_desc">Detects interpreters; register a path manually if missing</string>
+    <string name="dev_probe">Probe again</string>
+    <string name="dev_runner">Quick run</string>
+    <string name="dev_runner_desc">js uses the built-in engine, no install needed</string>
+    <string name="dev_api">API tester</string>
+    <string name="dev_api_desc">Send requests to any http/https address</string>
+    <string name="dev_projects">Projects</string>
+    <string name="dev_projects_desc">Static sites, Node, Python, built-in JS APIs</string>
+    <string name="dev_new_project">New project</string>
+    <string name="dev_project_name">Project name</string>
+    <string name="dev_no_runtime">Not installed</string>
+    <string name="dev_register_path">Register path</string>
+
+    <string name="dev_sites">Sites</string>
+    <string name="dev_sites_desc">Build from a template or upload a zip; path /s/name/</string>
+    <string name="dev_new_site">New site</string>
+    <string name="dev_upload_site">Upload zip</string>
+    <string name="dev_site_name">Site name</string>
+    <string name="dev_site_template">Template</string>
+    <string name="dev_site_ephemeral">Temporary site (removed after 2 hours)</string>
+    <string name="dev_site_preview">Preview</string>
+    <string name="dev_site_files">Files</string>
+    <string name="dev_site_expires">Time left: %1$s</string>
+    <string name="dev_site_permanent">Permanent</string>
+    <string name="dev_no_sites">No sites yet</string>
+
+    <!-- AI -->
+    <string name="ai_hint">Enter an instruction</string>
+    <string name="ai_need_key">No API Key configured</string>
+    <string name="ai_need_key_desc">DeepSeek by default; add a key to use</string>
+    <string name="ai_configure">Model settings</string>
+    <string name="ai_provider">Provider</string>
+    <string name="ai_base_url">Base URL</string>
+    <string name="ai_model">Model</string>
+    <string name="ai_api_key">API Key</string>
+    <string name="ai_system_prompt">System prompt</string>
+    <string name="ai_tools">Allow tool calls</string>
+    <string name="ai_clear_chat">Clear</string>
+    <string name="ai_thinking">Working…</string>
+    <string name="ai_agent_mode">Agent mode</string>
+    <string name="ai_mode_builtin">Built-in agent</string>
+    <string name="ai_mode_dsh">DeepSeek Harness</string>
+    <string name="ai_dsh_switch">Use DeepSeek Harness</string>
+    <string name="ai_confirm_toggle">Confirm before running tools</string>
+    <string name="ai_dsh_url">DSH gateway URL</string>
+    <string name="ai_dsh_token">DSH token</string>
+    <string name="ai_confirm_title">Confirm action</string>
+    <string name="ai_confirm_desc">This tool changes data or runs commands</string>
+    <string name="ai_confirm_allow">Allow</string>
+    <string name="ai_confirm_deny">Deny</string>
+    <string name="ai_confirm_always">Allow this kind for this session</string>
+    <string name="ai_ask_submit">Submit</string>
+    <string name="ai_ask_custom">Other…</string>
+    <string name="ai_ask_title">Confirmation needed</string>
+    <string name="ai_tool_failed">Tool failed</string>
+    <string name="ai_stopped">Stopped</string>
+
+    <!-- Settings -->
+    <string name="settings_access">Access and security</string>
+    <string name="settings_token">API token</string>
+    <string name="settings_token_desc">Used by MCP and scripts</string>
+    <string name="settings_mcp">MCP URL</string>
+    <string name="settings_mcp_desc">Paste into an MCP client</string>
+    <string name="settings_ai">AI model</string>
+    <string name="settings_ai_desc">DeepSeek by default; any compatible service works</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_color">Accent color</string>
+    <string name="settings_theme_mode">Dark mode</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_docs">Documentation</string>
+    <string name="settings_docs_desc">Offline guide</string>
+    <string name="settings_about">About</string>
+    <string name="settings_version">Version %1$s · GPL-3.0</string>
+    <string name="settings_license">Open-source licenses</string>
+    <string name="docs_title">Documentation</string>
+    <string name="docs_missing">Documentation missing</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="accent_auto">Follow system</string>
+    <string name="accent_mono">Mono</string>
+    <string name="accent_teal">Teal</string>
+    <string name="accent_blue">Indigo</string>
+    <string name="accent_violet">Violet</string>
+    <string name="accent_green">Pine</string>
+    <string name="accent_amber">Amber</string>
+    <string name="accent_rose">Rose</string>
+    <string name="language_system">Follow system</string>
+
+    <string name="server_starting">Starting</string>
+    <string name="server_starting_hint">Preparing the file site and dev environment</string>
+
+    <string name="about_title">About</string>
+    <string name="about_body">PocketServe %1$s\nLAN server on your phone\nGPL-3.0 · tiZAesi</string>
+    <string name="tips_body">Phone and visiting devices must be on the same Wi-Fi; if the page does not open, check AP isolation on the router.</string>
+
+    <string name="channel_server">Server status</string>
+    <string name="channel_server_desc">Background status</string>
+    <string name="notification_running">%1$s</string>
+    <string name="notification_starting">Starting…</string>
+    <string name="notify_permission_denied">Notification permission not granted; the service keeps running</string>
+    <string name="storage_permission_needed">File access permission needed</string>
+    <string name="license_viewer_title">Open-source licenses</string>
+    <string name="license_viewer_subtitle">GNU General Public License v3.0</string>
+    <string name="license_missing">License file missing</string>
+    <string name="opensource_title">Open-source licenses</string>
+    <string name="action_github">Open on GitHub</string>
+</resources>

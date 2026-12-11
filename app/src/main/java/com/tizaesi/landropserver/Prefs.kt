@@ -68,7 +68,7 @@ object Prefs {
 
     /** 主题色 id，见 Accents.items；auto = 跟随系统取色。 */
     var accent: String
-        get() = prefs.getString("accent", "auto") ?: "auto"
+        get() = prefs.getString("accent", "mono") ?: "mono"
         set(value) = prefs.edit().putString("accent", value).apply()
 
     /** true 表示用户已经看过一次引导。 */
@@ -131,6 +131,52 @@ object Prefs {
         get() = prefs.getString("ai_system_prompt", AiPresets.DEFAULT_SYSTEM_PROMPT)
             ?: AiPresets.DEFAULT_SYSTEM_PROMPT
         set(value) = prefs.edit().putString("ai_system_prompt", value).apply()
+
+    /** 终端字号（sp）。 */
+    var terminalFontSize: Float
+        get() = prefs.getFloat("term_font", 12.5f)
+        set(value) = prefs.edit().putFloat("term_font", value.coerceIn(9f, 20f)).apply()
+
+    /** 终端历史（JSON 字符串数组），最多保留 200 条。 */
+    fun terminalHistory(): List<String> {
+        val raw = prefs.getString("term_history", null) ?: return emptyList()
+        return try {
+            val arr = JSONArray(raw)
+            (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    fun saveTerminalHistory(items: List<String>) {
+        val arr = JSONArray()
+        items.takeLast(200).forEach { arr.put(it) }
+        prefs.edit().putString("term_history", arr.toString()).apply()
+    }
+
+    // ------------------------------------------------------------- Agent 模式
+
+    /** builtin = 应用内置 Agent；dsh = 交给 DeepSeek Harness 网关。 */
+    var agentMode: String
+        get() = prefs.getString("agent_mode", "builtin") ?: "builtin"
+        set(value) = prefs.edit().putString("agent_mode", value).apply()
+
+    var dshUrl: String
+        get() = prefs.getString("dsh_url", "http://127.0.0.1:3091/v1") ?: "http://127.0.0.1:3091/v1"
+        set(value) = prefs.edit().putString("dsh_url", value).apply()
+
+    var dshToken: String
+        get() = prefs.getString("dsh_token", "").orEmpty()
+        set(value) = prefs.edit().putString("dsh_token", value).apply()
+
+    var dshModel: String
+        get() = prefs.getString("dsh_model", "dsh") ?: "dsh"
+        set(value) = prefs.edit().putString("dsh_model", value).apply()
+
+    /** 工具执行前是否弹确认（默认开启）。 */
+    var confirmTools: Boolean
+        get() = prefs.getBoolean("confirm_tools", true)
+        set(value) = prefs.edit().putBoolean("confirm_tools", value).apply()
 
     // ----------------------------------------------------------- 解释器路径
 

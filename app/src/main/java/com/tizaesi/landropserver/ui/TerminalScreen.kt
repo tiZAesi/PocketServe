@@ -1,18 +1,24 @@
 package com.tizaesi.landropserver.ui
 
+import android.graphics.Color
 import android.text.InputType
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import com.tizaesi.landropserver.Prefs
 import com.tizaesi.landropserver.R
@@ -21,13 +27,13 @@ import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * 终端页：直接调用本进程内的 Terminal，不依赖 HTTP 服务器是否启动。
- * 输出实时追加，命令串行执行，可随时中断。
+ * 终端页：ANSI 配色、命令补全、历史、扩展键、字号调节。
+ * 无 pty（Android 限制），交互式全屏程序不可用。
  */
 class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
 
     private val executor = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "landrop-terminal-ui").apply { isDaemon = true }
+        Thread(runnable, "pocketserve-term").apply { isDaemon = true }
     }
     private lateinit var logView: TextView
     private lateinit var cwdLabel: TextView
@@ -35,85 +41,96 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
     private lateinit var sendButton: MaterialButton
     private lateinit var stopButton: MaterialButton
     private lateinit var scroll: ScrollView
+    private var fontSize: Float = 12.5f
+
+    // SGR 颜色（暗色终端友好的近似值）
+    private val ansiColors = intArrayOf(
+        0xFF000000.toInt(), 0xFFCD3131.toInt(), 0xFF0DBC79.toInt(), 0xFFE5E510.toInt(),
+        0xFF2472C8.toInt(), 0xFFBC3FBC.toInt(), 0xFF11A8CD.toInt(), 0xFFE5E5E5.toInt()
+    )
+    private val ansiBright = intArrayOf(
+        0xFF666666.toInt(), 0xFFF14C4C.toInt(), 0xFF23D18B.toInt(), 0xFFF5F543.toInt(),
+        0xFF3B8EEA.toInt(), 0xFFD670D6.toInt(), 0xFF29B8DB.toInt(), 0xFFFFFFFF.toInt()
+    )
 
     override fun create(): View {
         val context = activity
         Terminal.init(File(Prefs.rootPath))
+        Terminal.loadHistory()
+        fontSize = Prefs.terminalFontSize
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setPadding(Ui.dp(context, 12), Ui.dp(context, 4), Ui.dp(context, 12), Ui.dp(context, 8))
+            setPadding(Ui.dp(context, 12), Ui.dp(context, 4), Ui.dp(context, 12), Ui.dp(context, 6))
         }
 
-        // 顶部：当前目录 + 操作
+        // 顶部：目录 + 操作
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        cwdLabel = Ui.mono(context, Terminal.cwd, 11.5f).apply {
+        cwdLabel = Ui.mono(context, Terminal.cwd, 11f).apply {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            setPadding(0, 0, Ui.dp(context, 8), 0)
         }
         header.addView(cwdLabel)
-        val clearButton = Ui.outlinedButton(context, context.getString(R.string.action_clear)).apply {
-            textSize = 12f
-            minHeight = Ui.dp(context, 34)
-            setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 12), 0)
-            setOnClickListener {
-                logView.text = ""
-            }
-        }
-        stopButton = Ui.outlinedButton(context, context.getString(R.string.action_stop_task)).apply {
-            textSize = 12f
-            minHeight = Ui.dp(context, 34)
-            isEnabled = false
-            setPadding(Ui.dp(context, 12), 0, Ui.dp(context, 12), 0)
-            setOnClickListener {
-                Terminal.cancel()
-                append("\n^C 已发送中断\n")
-            }
-        }
-        val clearWrap = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = Ui.dp(context, 8) }
-        header.addView(clearButton, clearWrap)
-        header.addView(stopButton)
+        header.addView(toolButton("-") { changeFont(-1f) })
+        header.addView(toolButton("+") { changeFont(1f) })
+        header.addView(toolButton("历史") { showHistory() })
+        header.addView(toolButton(activity.getString(R.string.action_clear)) { logView.text = "" })
         root.addView(header)
 
-        // 终端输出
+        // 输出区
         val terminalCard = MaterialCardView(context).apply {
-            radius = Ui.dp(context, 18).toFloat()
+            radius = Ui.dp(context, 16).toFloat()
             cardElevation = 0f
-            setCardBackgroundColor(
-                com.google.android.material.color.MaterialColors.getColor(
-                    this, com.google.android.material.R.attr.colorSurfaceContainerHighest
-                )
-            )
+            setCardBackgroundColor(Color.parseColor("#101012"))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
             ).apply { topMargin = Ui.dp(context, 8) }
         }
         scroll = ScrollView(context).apply {
             isFillViewport = true
-            setPadding(Ui.dp(context, 14), Ui.dp(context, 12), Ui.dp(context, 14), Ui.dp(context, 12))
+            setPadding(Ui.dp(context, 12), Ui.dp(context, 10), Ui.dp(context, 12), Ui.dp(context, 10))
         }
-        logView = Ui.mono(context, "", 12.5f).apply {
+        logView = TextView(context).apply {
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = fontSize
             setTextIsSelectable(true)
+            setTextColor(Color.parseColor("#E6E6E6"))
             setLineSpacing(Ui.dp(context, 2).toFloat(), 1f)
-            setTextColor(
-                com.google.android.material.color.MaterialColors.getColor(
-                    this, com.google.android.material.R.attr.colorOnSurface
-                )
-            )
         }
         scroll.addView(logView)
         terminalCard.addView(scroll)
         root.addView(terminalCard)
+
+        // 扩展键
+        val keysRow = HorizontalScrollView(context).apply {
+            isHorizontalScrollBarEnabled = false
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = Ui.dp(context, 6) }
+        }
+        val keys = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("Esc" to "\u001b", "Tab" to "  ", "↑" to "", "↓" to "", "←" to "", "→" to "",
+            "Ctrl" to "", "|" to " | ", "&&" to " && ", "/" to "/", "~" to "~", "-" to "-").forEach { (label, insert) ->
+            keys.addView(keyChip(label) {
+                when (label) {
+                    "↑" -> recallHistory(-1)
+                    "↓" -> recallHistory(1)
+                    "补全" -> complete()
+                    "Ctrl" -> insertText("\u0003")
+                    else -> insertText(insert)
+                }
+            })
+        }
+        keys.addView(keyChip(activity.getString(R.string.terminal_complete)) { complete() })
+        keysRow.addView(keys)
+        root.addView(keysRow)
 
         // 输入区
         val inputRow = LinearLayout(context).apply {
@@ -121,8 +138,13 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             gravity = Gravity.BOTTOM
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = Ui.dp(context, 8) }
+            ).apply { topMargin = Ui.dp(context, 6) }
         }
+        val prompt = Ui.mono(context, "$", 13f).apply {
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorPrimary))
+            setPadding(0, 0, Ui.dp(context, 6), 0)
+        }
+        inputRow.addView(prompt)
         input = EditText(context).apply {
             hint = context.getString(R.string.terminal_hint)
             textSize = 13.5f
@@ -133,67 +155,205 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             setOnEditorActionListener { _, actionId, _ ->
                 if (actionId == EditorInfo.IME_ACTION_SEND) {
-                    runCommand(text.toString())
-                    true
+                    runCommand(text.toString()); true
                 } else {
                     false
                 }
             }
         }
         inputRow.addView(input)
-        sendButton = Ui.button(context, context.getString(R.string.action_run), R.drawable.ic_play_arrow).apply {
+        sendButton = Ui.button(context, activity.getString(R.string.action_run), R.drawable.ic_play_arrow).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = Ui.dp(context, 8) }
             setOnClickListener { runCommand(input.text?.toString().orEmpty()) }
         }
         inputRow.addView(sendButton)
+        stopButton = Ui.outlinedButton(context, activity.getString(R.string.action_stop_task)).apply {
+            visibility = View.GONE
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = Ui.dp(context, 8) }
+            setOnClickListener {
+                Terminal.cancel()
+                appendAnsi("\u001b[33m^C\u001b[0m\n")
+            }
+        }
+        inputRow.addView(stopButton)
         root.addView(inputRow)
 
-        val notice = Ui.body(context, context.getString(R.string.terminal_notice)).apply {
-            textSize = 11.5f
-            setPadding(0, Ui.dp(context, 6), 0, 0)
-        }
-        root.addView(notice)
+        root.addView(Ui.body(context, context.getString(R.string.terminal_notice)).apply {
+            textSize = 10.5f
+            setPadding(0, Ui.dp(context, 4), 0, 0)
+        })
 
-        append("LanDrop Server · 内置终端\n")
-        append("shell: ${Terminal.shellPath()}\n")
-        append("输入 help 查看可用命令；每条命令独立进程，cd 会改变后续命令的目录。\n\n")
+        appendAnsi("\u001b[90mPocketServe · " + Terminal.shellPath() + "\u001b[0m\n")
+        appendAnsi("\u001b[90m" + Terminal.cwd + "\u001b[0m\n\n")
         return root
+    }
+
+    private fun toolButton(text: String, onClick: () -> Unit): MaterialButton =
+        Ui.outlinedButton(activity, text).apply {
+            textSize = 11.5f
+            minHeight = Ui.dp(activity, 32)
+            setPadding(Ui.dp(activity, 10), 0, Ui.dp(activity, 10), 0)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginStart = Ui.dp(activity, 6) }
+            setOnClickListener { onClick() }
+        }
+
+    private fun keyChip(text: String, onClick: () -> Unit): TextView =
+        TextView(activity).apply {
+            this.text = text
+            textSize = 11.5f
+            typeface = android.graphics.Typeface.MONOSPACE
+            gravity = Gravity.CENTER
+            setPadding(Ui.dp(activity, 9), Ui.dp(activity, 5), Ui.dp(activity, 9), Ui.dp(activity, 5))
+            setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = Ui.dp(activity, 8).toFloat()
+                setColor(
+                    MaterialColors.getColor(
+                        context,
+                        com.google.android.material.R.attr.colorSurfaceContainerHigh,
+                        0xFFE9E9E9.toInt()
+                    )
+                )
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { marginEnd = Ui.dp(activity, 6) }
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+
+    private fun changeFont(delta: Float) {
+        fontSize = (fontSize + delta).coerceIn(9f, 20f)
+        Prefs.terminalFontSize = fontSize
+        logView.textSize = fontSize
+    }
+
+    private fun insertText(text: String) {
+        val start = input.selectionStart.coerceAtLeast(0)
+        input.text.insert(start, text)
+    }
+
+    private var historyCursor = -1
+
+    private fun recallHistory(direction: Int) {
+        val list = Terminal.history()
+        if (list.isEmpty()) return
+        historyCursor = (historyCursor + direction).coerceIn(-1, list.size - 1)
+        val value = if (historyCursor < 0) "" else list[list.size - 1 - historyCursor]
+        input.setText(value)
+        input.setSelection(value.length)
+    }
+
+    private fun complete() {
+        val text = input.text?.toString().orEmpty()
+        executor.execute {
+            val candidates = Terminal.complete(text)
+            activity.runOnUiThread {
+                when {
+                    candidates.isEmpty() -> Snackbar.make(
+                        activity.window.decorView, "无匹配项", Snackbar.LENGTH_SHORT
+                    ).show()
+                    candidates.size == 1 -> {
+                        input.setText(candidates.first())
+                        input.setSelection(candidates.first().length)
+                    }
+                    else -> Dialogs.choose(activity, "补全", candidates) { index ->
+                        input.setText(candidates[index])
+                        input.setSelection(candidates[index].length)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun showHistory() {
+        val list = Terminal.history().reversed()
+        if (list.isEmpty()) {
+            Snackbar.make(activity.window.decorView, R.string.terminal_history, Snackbar.LENGTH_SHORT).show()
+            return
+        }
+        Dialogs.choose(activity, activity.getString(R.string.terminal_history), list) { index ->
+            input.setText(list[index])
+            input.setSelection(list[index].length)
+        }
     }
 
     private fun runCommand(raw: String) {
         val cmd = raw.trim()
         if (cmd.isEmpty()) return
         input.setText("")
-        append("❯ $cmd\n")
+        appendAnsi("\u001b[36m❯\u001b[0m " + cmd + "\n")
         sendButton.isEnabled = false
-        stopButton.isEnabled = true
+        stopButton.visibility = View.VISIBLE
         executor.execute {
-            val result = Terminal.exec(cmd, null, 120_000) { isErr, text ->
-                activity.runOnUiThread { append(text) }
+            val result = Terminal.exec(cmd, null, 120_000) { _, text ->
+                activity.runOnUiThread { appendAnsi(text) }
             }
             activity.runOnUiThread {
-                if (result.code != 0 && result.stderr.isBlank() && !result.timedOut) {
-                    append("[退出码 ${result.code}]\n")
+                if (result.timedOut) appendAnsi("\u001b[33m[超时终止]\u001b[0m\n")
+                else if (result.code != 0 && result.stderr.isBlank()) {
+                    appendAnsi("\u001b[31m[退出码 ${result.code}]\u001b[0m\n")
                 }
-                if (result.timedOut) append("[已超时终止]\n")
-                append("\n")
+                appendAnsi("\n")
                 cwdLabel.text = Terminal.cwd
                 sendButton.isEnabled = true
-                stopButton.isEnabled = false
+                stopButton.visibility = View.GONE
             }
         }
     }
 
-    private fun append(text: String) {
+    private fun appendAnsi(text: String) {
         if (text.isEmpty()) return
-        logView.append(text)
-        // 控制日志长度，避免长时间使用占用过多内存
-        val current = logView.text?.toString().orEmpty()
-        if (current.length > 120_000) {
-            logView.text = current.takeLast(80_000)
+        val current = SpannableStringBuilder(logView.text ?: "")
+        var color: Int? = null
+        var bold = false
+        var i = 0
+        while (i < text.length) {
+            val ch = text[i]
+            if (ch == '\u001b' && i + 1 < text.length && text[i + 1] == '[') {
+                val end = text.indexOf('m', i + 2)
+                if (end > 0) {
+                    val codes = text.substring(i + 2, end).split(';').mapNotNull { it.toIntOrNull() }
+                    codes.forEach { code ->
+                        when {
+                            code == 0 -> { color = null; bold = false }
+                            code == 1 -> bold = true
+                            code == 22 -> bold = false
+                            code in 30..37 -> color = ansiColors[code - 30]
+                            code in 90..97 -> color = ansiBright[code - 90]
+                            code == 39 -> color = null
+                        }
+                    }
+                    i = end + 1
+                    continue
+                }
+            }
+            val start = current.length
+            current.append(ch)
+            val paintColor = color
+            if (paintColor != null) {
+                current.setSpan(
+                    ForegroundColorSpan(paintColor), start, current.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            if (bold) {
+                current.setSpan(
+                    StyleSpan(android.graphics.Typeface.BOLD), start, current.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            i++
         }
+        // 控制长度
+        val trimmed = if (current.length > 120_000) {
+            SpannableStringBuilder(current.subSequence(current.length - 80_000, current.length))
+        } else current
+        logView.text = trimmed
         scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
     }
 
