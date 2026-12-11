@@ -21,6 +21,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.snackbar.Snackbar
 import com.tizaesi.landropserver.Prefs
+import com.tizaesi.landropserver.TermuxBridge
 import com.tizaesi.landropserver.R
 import com.tizaesi.landropserver.server.Terminal
 import java.io.File
@@ -82,6 +83,7 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
         header.addView(toolButton("+") { changeFont(1f) })
         header.addView(toolButton("历史") { showHistory() })
         header.addView(toolButton(activity.getString(R.string.action_clear)) { logView.text = "" })
+        header.addView(toolButton(activity.getString(R.string.terminal_termux)) { sendToTermux() })
         root.addView(header)
 
         // 输出区
@@ -227,6 +229,37 @@ class TerminalScreen(activity: AppCompatActivity) : Screen(activity) {
             isClickable = true
             setOnClickListener { onClick() }
         }
+
+    /**
+     * 交给 Termux：输入框有命令就发过去执行（真 pty），没有就打开 Termux。
+     * 未安装时给出去安装的引导。
+     */
+    private fun sendToTermux() {
+        val context = activity
+        if (!TermuxBridge.isInstalled(context)) {
+            Dialogs.confirm(
+                context,
+                context.getString(R.string.termux_missing),
+                context.getString(R.string.termux_hint),
+                context.getString(R.string.termux_install)
+            ) { TermuxBridge.openInstallPage(context) }
+            return
+        }
+        val cmd = input.text?.toString()?.trim().orEmpty()
+        if (cmd.isEmpty()) {
+            if (!TermuxBridge.open(context)) {
+                Snackbar.make(activity.window.decorView, R.string.termux_failed, Snackbar.LENGTH_LONG).show()
+            }
+            return
+        }
+        val sent = TermuxBridge.run(context, cmd, Terminal.cwd, background = false)
+        if (sent) {
+            input.setText("")
+            Snackbar.make(activity.window.decorView, R.string.termux_sent, Snackbar.LENGTH_SHORT).show()
+        } else {
+            Snackbar.make(activity.window.decorView, R.string.termux_failed, Snackbar.LENGTH_LONG).show()
+        }
+    }
 
     private fun changeFont(delta: Float) {
         fontSize = (fontSize + delta).coerceIn(9f, 20f)

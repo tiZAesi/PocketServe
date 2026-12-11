@@ -77,6 +77,12 @@
     <string name="terminal_font_down">字級 −</string>
     <string name="terminal_complete">補全</string>
     <string name="terminal_keys">擴充鍵</string>
+    <string name="terminal_termux">Termux</string>
+    <string name="termux_missing">未安裝 Termux</string>
+    <string name="termux_install">去安裝</string>
+    <string name="termux_hint">需要真 PTY（vim／top／ssh）時，把指令交給 Termux 執行</string>
+    <string name="termux_sent">已傳送到 Termux</string>
+    <string name="termux_failed">Termux 拒絕呼叫：請在 termux.properties 開啟 allow-external-apps</string>
     <string name="terminal_help">輸入 help 查看內建指令</string>
 
     <!-- 開發 -->

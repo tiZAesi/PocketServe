@@ -77,6 +77,12 @@
     <string name="terminal_font_down">文字サイズ −</string>
     <string name="terminal_complete">補完</string>
     <string name="terminal_keys">拡張キー</string>
+    <string name="terminal_termux">Termux</string>
+    <string name="termux_missing">Termux が未インストールです</string>
+    <string name="termux_install">インストール</string>
+    <string name="termux_hint">本物の PTY（vim/top/ssh）が必要なときは Termux にコマンドを送る</string>
+    <string name="termux_sent">Termux に送信しました</string>
+    <string name="termux_failed">Termux が呼び出しを拒否しました：termux.properties で allow-external-apps を有効にしてください</string>
     <string name="terminal_help">help で組み込みコマンドを表示</string>
 
     <!-- 开发 -->

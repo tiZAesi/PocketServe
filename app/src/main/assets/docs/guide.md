@@ -39,6 +39,19 @@
 - Android 没有 pty，所以 `vim`、`top` 交互界面、`ssh` 登录这类需要 TTY 的程序用不了
 - 命令以本应用的用户身份运行，不是 root
 
+## 真 PTY：交给 Termux
+
+内置终端没有 pty，`vim`、`top`、`ssh` 这类全屏交互程序跑不起来。需要它们时，用终端的 **Termux** 按钮把命令送过去：
+
+1. 安装 Termux（F-Droid 或 GitHub 版本）。
+2. 在 Termux 里执行一次：
+   ```
+   echo "allow-external-apps=true" >> ~/.termux/termux.properties
+   ```
+3. 重启 Termux，然后在 PocketServe 的终端里输入命令，点 **Termux**。
+
+输入框为空时点它，会直接打开 Termux；未安装时会给出安装入口。
+
 ## 开发环境
 
 ### 运行环境

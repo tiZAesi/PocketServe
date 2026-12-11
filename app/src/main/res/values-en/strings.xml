@@ -77,6 +77,12 @@
     <string name="terminal_font_down">Font −</string>
     <string name="terminal_complete">Complete</string>
     <string name="terminal_keys">Extra keys</string>
+    <string name="terminal_termux">Termux</string>
+    <string name="termux_missing">Termux is not installed</string>
+    <string name="termux_install">Install</string>
+    <string name="termux_hint">Send commands to Termux for a real PTY (vim/top/ssh)</string>
+    <string name="termux_sent">Sent to Termux</string>
+    <string name="termux_failed">Termux refused: enable allow-external-apps in termux.properties</string>
     <string name="terminal_help">Type help for built-in commands</string>
 
     <!-- Develop -->

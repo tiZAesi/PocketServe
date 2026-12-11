@@ -77,6 +77,12 @@
     <string name="terminal_font_down">Tiparo −</string>
     <string name="terminal_complete">Kompletigo</string>
     <string name="terminal_keys">Etendaj klavoj</string>
+    <string name="terminal_termux">Termux</string>
+    <string name="termux_missing">Termux ne estas instalita</string>
+    <string name="termux_install">Instali</string>
+    <string name="termux_hint">Sendu komandojn al Termux por vera PTY (vim/top/ssh)</string>
+    <string name="termux_sent">Sendita al Termux</string>
+    <string name="termux_failed">Termux rifuzis: ŝaltu allow-external-apps en termux.properties</string>
     <string name="terminal_help">Enigu help por vidi la enkonstruitajn komandojn</string>
 
     <!-- Programado -->

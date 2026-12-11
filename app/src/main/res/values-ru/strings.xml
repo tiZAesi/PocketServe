@@ -77,6 +77,12 @@
     <string name="terminal_font_down">Шрифт −</string>
     <string name="terminal_complete">Дополнить</string>
     <string name="terminal_keys">Доп. клавиши</string>
+    <string name="terminal_termux">Termux</string>
+    <string name="termux_missing">Termux не установлен</string>
+    <string name="termux_install">Установить</string>
+    <string name="termux_hint">Отправляйте команды в Termux для настоящего PTY (vim/top/ssh)</string>
+    <string name="termux_sent">Отправлено в Termux</string>
+    <string name="termux_failed">Termux отклонил вызов: включите allow-external-apps в termux.properties</string>
     <string name="terminal_help">Введите help для списка встроенных команд</string>
 
     <!-- Разработка -->
